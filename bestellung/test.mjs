@@ -444,6 +444,9 @@ test('Auswahl je Gericht: Milchsorte frei wählbar, Egg Drop mit genau einem Top
   const gross = await bestellen('Süßkartoffel-Pommes mit Dip', ['Dip: Sriracha']);
   assert.equal(gross.ok, true);
   assert.equal(gross.summe_cent, 690);
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  assert.equal((await bestellen('Süßkartoffel-Pommes mit Dip', ['Dip: Trüffelmayo'])).ok, true);
+  assert.equal((await bestellen('Süßkartoffel-Pommes mit Dip', ['Dip: Trüffelcreme'])).fehler, 'artikel');
 });
 
 test('Lunch Deal außerhalb der Lunchzeit: dieselben Gerichte, aber ohne Getränk', async () => {
