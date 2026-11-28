@@ -116,7 +116,7 @@
     {
       "id": "fruehstueck", "name": "Good Morning, Nanni", "short": "Frühstück", "sub": "Mit Eiern aus ökologischer Haltung",
       "items": [
-        {"name": "Rührei Genuss", "price": "7,90", "desc": "Cremiges Rührei und geröstetes Sauerteigbrot.", "tags": ["veggie", "vegan-opt"]},
+        {"name": "Rührei Genuss", "price": "8,50", "desc": "Cremiges Rührei und geröstetes Sauerteigbrot.", "tags": ["veggie", "vegan-opt"]},
         {"name": "Omelett-Bar", "price": "8,90", "desc": "Frisch zubereitetes Omelett mit Brot – verfeinere dein Omelett mit den Extras unten.", "tags": ["veggie"]},
         {"name": "Nannis Brunch-Favourite", "price": "14,90", "desc": "Cremiges Rührei auf geröstetem Sauerteigbrot mit Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie"]}
       ],
@@ -126,12 +126,12 @@
     {
       "id": "bowls", "name": "Bowls & Porridge", "short": "Bowls", "sub": "Açaí kalt, Porridge warm", "img": "bilder/brunch-tisch.webp",
       "items": [
-        {"name": "Classic Açaí Bowl", "price": "11,90", "desc": "Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Chiasamen und Kokosflocken – verfeinert mit Dattelsirup.", "tags": ["vegan"]},
-        {"name": "Lotus Crunch Açaí Bowl", "price": "12,90", "desc": "Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Soja-Vanillecreme, Chiasamen und Kokosflocken – getoppt mit Lotus Swirl und Lotus Crumble.", "tags": ["vegan"]},
-        {"name": "Apfel Crunch Porridge", "price": "9,90", "desc": "Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.", "tags": ["vegan"]},
-        {"name": "Cherry Porridge", "price": "9,90", "desc": "Warmes, cremiges Porridge mit heißen Kirschen, Chiasamen, Erdnussmus, Banane, Trauben und Granola.", "badge": "Neu"}
+        {"name": "Classic Açaí Bowl", "price": "12,90", "desc": "Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Chiasamen und Kokosflocken – verfeinert mit Dattelsirup.", "tags": ["vegan"]},
+        {"name": "Lotus Crunch Açaí Bowl", "price": "13,90", "desc": "Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Soja-Vanillecreme, Chiasamen und Kokosflocken – getoppt mit Lotus Swirl und Lotus Crumble.", "tags": ["vegan"]},
+        {"name": "Apfel Crunch Porridge", "price": "10,50", "desc": "Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.", "tags": ["vegan"]},
+        {"name": "Cherry Porridge", "price": "10,90", "desc": "Warmes, cremiges Porridge mit heißen Kirschen, Chiasamen, Erdnussmus, Banane, Trauben und Granola.", "badge": "Neu"}
       ],
-      "notes": ["Porridge auch mit glutenfreien Zutaten (+1,50 €): glutenfreie Haferflocken, glutenfreier Haferdrink und Mandelmus.", "Unser Granola ist vegan und wird mit glutenfreien Haferflocken hergestellt. Kann Spuren von Gluten enthalten."]
+      "notes": ["Porridge auch mit glutenfreien Zutaten (+1,00 €): glutenfreie Haferflocken, glutenfreier Haferdrink und Mandelmus.", "Unser Granola ist vegan und wird mit glutenfreien Haferflocken hergestellt. Kann Spuren von Gluten enthalten."]
     },
     {
       "id": "shokupan", "name": "Shokupan Sandwiches", "short": "Shokupan", "sub": "Frisch gebacken, liebevoll belegt und knusprig getoastet", "img": "bilder/club-sandwich.webp",
@@ -191,12 +191,12 @@
     {
       "id": "waffeln", "name": "Nannis Waffel Specials", "short": "Waffeln", "sub": "Hausgemacht und vegan · immer ab 12 Uhr", "img": "bilder/waffel-kirsch.webp",
       "items": [
-        {"name": "Classic Vegan", "price": "3,90", "tags": ["vegan"], "desc": "Puderzucker."},
+        {"name": "Classic Vegan", "price": "4,50", "tags": ["vegan"], "desc": "Puderzucker."},
         {"name": "Banana Choc", "price": "6,50", "desc": "Bananen, Chocodrops und Schokosauce."},
         {"name": "Lotus Crunch", "price": "7,50", "tags": ["vegan"], "desc": "Frisches Apfelkompott, Lotus-Creme und Lotus-Crumble."},
         {"name": "White Bueno Crunch", "price": "7,90", "desc": "Weiße Schokosauce, Bueno-Sauce, gemahlene Haselnüsse und Bueno-Crunch."},
-        {"name": "Heiße Liebe", "price": "5,50", "tags": ["vegan"], "desc": "Heiße Kirschen."},
-        {"name": "Kirschtraum", "price": "6,90", "desc": "Heiße Kirschen und hausgemachte Mascarpone-Creme."},
+        {"name": "Heiße Liebe", "price": "6,50", "tags": ["vegan"], "desc": "Heiße Kirschen."},
+        {"name": "Kirschtraum", "price": "7,90", "desc": "Heiße Kirschen und hausgemachte Mascarpone-Creme."},
         {"name": "Oreo Berry Banana", "price": "7,50", "desc": "Oreo-Crunch, Banane und Erdbeersauce."},
         {"name": "Fruchttraum", "price": "8,90", "tags": ["vegan"], "desc": "Bunte Früchte und Erdbeersauce."}
       ],

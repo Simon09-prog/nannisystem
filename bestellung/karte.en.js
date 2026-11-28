@@ -322,7 +322,7 @@ window.NANNI_EN = {
   'Die Bestellzeit mit diesem Code ist abgelaufen. Bestellt gern direkt bei uns an der Theke.': 'Ordering time with this code has expired. Feel free to order directly at the counter.',
   'Cremiges Rührei und geröstetes Sauerteigbrot.': 'Creamy scrambled eggs and toasted sourdough bread.',
   'Frisch zubereitetes Omelett mit Brot – verfeinere dein Omelett mit den Extras unten.': 'Freshly made omelette with bread – customise your omelette with the extras below.',
-  'Porridge auch mit glutenfreien Zutaten (+1,50 €): glutenfreie Haferflocken, glutenfreier Haferdrink und Mandelmus.': 'Porridge also available with gluten-free ingredients (+€1.50): gluten-free oats, gluten-free oat drink and almond butter.',
+  'Porridge auch mit glutenfreien Zutaten (+1,00 €): glutenfreie Haferflocken, glutenfreier Haferdrink und Mandelmus.': 'Porridge also available with gluten-free ingredients (+€1.00): gluten-free oats, gluten-free oat drink and almond butter.',
   'Frischkäse, Rucola, Tomate, Rührei, veganes Reibe-Topping und Balsamico.': 'Cream cheese, rocket, tomato, scrambled eggs, vegan grated topping and balsamic.',
   'Belegt mit Rucola, Tomaten, Halloumi, Chiliflocken, Kürbiskernen, Granatapfel-Sirup und Honig.': 'Topped with rocket, tomatoes, halloumi, chilli flakes, pumpkin seeds, pomegranate syrup and honey.',
   'Belegt mit Rucola, Tomaten, Tofu, Avocado, Granatapfelkernen und Granatapfel-Sirup.': 'Topped with rocket, tomatoes, tofu, avocado, pomegranate seeds and pomegranate syrup.',
