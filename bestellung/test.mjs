@@ -427,8 +427,8 @@ test('Auswahl je Gericht: Milchsorte frei wählbar, Egg Drop mit genau einem Top
   // Egg Drop: Topping und Soße sind Pflicht, je genau eins, beides inklusive
   assert.equal((await bestellen('Nanni Egg Drop', [])).fehler, 'ungueltig');
   assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Sucuk'])).fehler, 'ungueltig');
-  assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Sucuk', 'Topping: Bacon', 'Soße: Trüffelcreme'])).fehler, 'ungueltig');
-  const egg = await bestellen('Nanni Egg Drop', ['Topping: Sucuk', 'Soße: Trüffelcreme']);
+  assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Sucuk', 'Topping: Bacon', 'Soße: Trüffelmayo'])).fehler, 'ungueltig');
+  const egg = await bestellen('Nanni Egg Drop', ['Topping: Sucuk', 'Soße: Trüffelmayo']);
   assert.equal(egg.ok, true);
   assert.equal(egg.summe_cent, 1090);
   // Die Auswahl gilt nur für dieses Gericht, nicht für andere Shokupans
