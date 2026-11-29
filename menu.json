@@ -131,7 +131,7 @@
         {"name": "Apfel Crunch Porridge", "price": "10,50", "desc": "Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.", "tags": ["vegan"]},
         {"name": "Cherry Porridge", "price": "10,90", "desc": "Warmes, cremiges Porridge mit heißen Kirschen, Chiasamen, Erdnussmus, Banane, Trauben und Granola.", "badge": "Neu"}
       ],
-      "notes": ["Porridge auch mit glutenfreien Zutaten (+1,00 €): glutenfreie Haferflocken, glutenfreier Haferdrink und Mandelmus.", "Unser Granola ist vegan und wird mit glutenfreien Haferflocken hergestellt. Kann Spuren von Gluten enthalten."]
+      "notes": ["Porridge auch mit glutenfreien Zutaten (+1,50 €): glutenfreie Haferflocken, glutenfreier Haferdrink und Mandelmus.", "Unser Granola ist vegan und wird mit glutenfreien Haferflocken hergestellt. Kann Spuren von Gluten enthalten."]
     },
     {
       "id": "shokupan", "name": "Shokupan Sandwiches", "short": "Shokupan", "sub": "Frisch gebacken, liebevoll belegt und knusprig getoastet", "img": "bilder/club-sandwich.webp",
