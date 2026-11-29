@@ -109,8 +109,8 @@ window.NANNI_EN = {
   'Frisch gebacken, liebevoll belegt und knusprig getoastet': 'Freshly baked, lovingly filled and toasted until crisp',
   'Unser Egg Drop Sandwich wird mit japanischem Milchbrot zubereitet – besonders soft und fluffig, mit feiner, brioche-ähnlicher Note. Goldig getoastet und frisch belegt wird es bei uns zum modernen Brunch- und Lunch-Sandwich.':
     'Our egg drop sandwich is made with Japanese milk bread – extra soft and fluffy with a delicate, brioche-like note. Toasted golden and freshly filled, it becomes our modern brunch and lunch sandwich.',
-  'Goldbraun getoastet mit Topping deiner Wahl, Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Topping: Bacon, Sucuk, Lachs oder Tofu. Sauce: Trüffelmayo oder Sriracha-Mayo.':
-    'Toasted golden brown with a topping of your choice, melted cheddar, fluffy, creamy scrambled eggs and avocado, finished with homemade sweet cream mustard. Topping: bacon, sucuk, salmon or tofu. Sauce: truffle mayo or sriracha mayo.',
+  'Goldbraun getoastet mit Topping deiner Wahl, Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Topping: Bacon, Sucuk, Lachs oder Tofu. Sauce: Trüffelcreme oder Sriracha-Mayo.':
+    'Toasted golden brown with a topping of your choice, melted cheddar, fluffy, creamy scrambled eggs and avocado, finished with homemade sweet cream mustard. Topping: bacon, sucuk, salmon or tofu. Sauce: truffle cream or sriracha mayo.',
   'Toskanacreme, Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.':
     'Tuscan cream, rocket, halloumi, tomatoes, honey, pumpkin seeds, chilli and pomegranate drizzle.',
   'Frischkäse, Rucola, Tomaten, Pastrami, Cornichons und Käse-Melt, Dattel-Senf-Dressing und Balsamico.':
@@ -364,6 +364,7 @@ window.NANNI_EN = {
   'Bacon': 'Bacon',
   'Sucuk': 'Sucuk',
   'Tofu': 'Tofu',
+  'Trüffelcreme': 'Truffle cream',
   'Sriracha-Mayo': 'Sriracha mayo',
   'z. B. koffeinfrei, ohne Zwiebeln': 'e.g. decaf, no onions',
   'Milchalternativen ohne Aufpreis: Hafer- und Kokosmilch. Beim Bestellen am Handy wählt ihr die Milch direkt aus.': 'Milk alternatives at no extra charge: oat and coconut milk. When ordering by phone, you choose your milk right away.',

@@ -221,7 +221,7 @@
       const b = blatt(artikel.name, artikel.text);
       let menge = 1;
       // Extras der Form "Gruppe: Wahl" sind eine Auswahl: je Gruppe genau eins, z. B. "Getränk: Cappuccino" im Lunch Deal,
-      // "Milch: Hafermilch" (Kuhmilch ist vorausgewählt) oder "Topping: Bacon" und "Soße: Trüffelmayo" beim Egg Drop
+      // "Milch: Hafermilch" (Kuhmilch ist vorausgewählt) oder "Topping: Bacon" und "Soße: Trüffelcreme" beim Egg Drop
       const GRUPPE = /^([^:]+): (.+)$/;
       const gruppen = new Map();   // Gruppe -> [{ x, feld, wert }]
       for (const x of artikel.extras) {
