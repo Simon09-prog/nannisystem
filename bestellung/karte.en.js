@@ -23,7 +23,7 @@ window.NANNI_EN = {
   // ---------------------------------------------------------------- Add-ons und Extras
   'Pochiertes Ei': 'Poached egg', 'Lachs': 'Salmon', 'Veganer Lachs': 'Vegan salmon',
   'Sahne': 'Whipped cream', 'Flavours': 'Flavoured syrup',
-  'Omelett-Extras': 'Omelette extras', 'Tomaten': 'Tomatoes', 'Rote Zwiebeln': 'Red onions', 'Paprika': 'Bell pepper', 'Rucola': 'Rocket', 'Käse': 'Cheese',
+  'Omelett-Extras': 'Omelette extras', 'Tomaten': 'Tomatoes', 'Rote Zwiebeln': 'Red onions', 'Rucola': 'Rocket', 'Käse': 'Cheese',
   'Waffel-Extras': 'Waffle extras', 'Veganes Vanilleeis': 'Vegan vanilla ice cream', 'Ahornsirup': 'Maple syrup',
 
   // ---------------------------------------------------------------- Kaffee

@@ -179,7 +179,6 @@ insert into extras (kategorie, name, preis_cent) values
   ('lunchdeal', 'Getränk: Maracuja-Limette-Limo', 0),
   ('fruehstueck', 'Tomaten', 80),
   ('fruehstueck', 'Rote Zwiebeln', 80),
-  ('fruehstueck', 'Paprika', 80),
   ('fruehstueck', 'Rucola', 80),
   ('fruehstueck', 'Käse', 150),
   ('fruehstueck', 'Avocado', 200),

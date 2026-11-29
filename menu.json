@@ -120,7 +120,7 @@
         {"name": "Omelett-Bar", "price": "8,90", "desc": "Frisch zubereitetes Omelett mit Brot – verfeinere dein Omelett mit den Extras unten.", "tags": ["veggie"]},
         {"name": "Nannis Brunch-Favourite", "price": "14,90", "desc": "Cremiges Rührei auf geröstetem Sauerteigbrot mit Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie"]}
       ],
-      "extras": [{"title": "Omelett-Extras", "items": [["Tomaten", "0,80"], ["Rote Zwiebeln", "0,80"], ["Paprika", "0,80"], ["Rucola", "0,80"], ["Käse", "1,50"], ["Avocado", "2,00"], ["Sucuk", "2,00"], ["Bacon", "2,50"], ["Halloumi", "2,50"], ["Lachs", "2,50"]]}],
+      "extras": [{"title": "Omelett-Extras", "items": [["Tomaten", "0,80"], ["Rote Zwiebeln", "0,80"], ["Rucola", "0,80"], ["Käse", "1,50"], ["Avocado", "2,00"], ["Sucuk", "2,00"], ["Bacon", "2,50"], ["Halloumi", "2,50"], ["Lachs", "2,50"]]}],
       "addons": true
     },
     {
