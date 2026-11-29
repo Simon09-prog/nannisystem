@@ -484,3 +484,18 @@ test('Kaffee & Kuchen Deal: nur montags 12–18 Uhr bestellbar, sonst nur sichtb
     await s.db.query(vorher);
   }
 });
+
+test('Glutenfrei: bei Porridge und Bagels als Extra wählbar, +1,50 € wird eingepreist', async () => {
+  const tischCode = (await rpc('theke_tische', { p_key: K })).tische.at(-1).code;
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  const bestellen = (name, extras) => rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name, menge: 1, extras: extras.map(name => ({ name })) }] });
+  const porridge = await bestellen('Cherry Porridge', ['Glutenfrei']);
+  assert.equal(porridge.ok, true);
+  assert.equal(porridge.summe_cent, 1090 + 150);
+  const bagel = await bestellen('Salmon Bagel', ['Glutenfrei']);
+  assert.equal(bagel.summe_cent, 1090 + 150);
+  assert.equal((await bestellen('Egg Bagel', [])).summe_cent, 890);   // ohne Häkchen kein Aufpreis
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  // Nicht bei Gerichten ohne glutenfreie Variante, z. B. Açaí Bowl
+  assert.equal((await bestellen('Classic Açaí Bowl', ['Glutenfrei'])).fehler, 'artikel');
+});

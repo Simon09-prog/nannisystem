@@ -20,6 +20,8 @@ export function karte() {
       // Auswahl nur für dieses Gericht (Milchsorte, Topping, Soße): als Extras mit der "Kategorie" "@Artikelname", ohne Aufpreis
       const wahl = { ...(it.milch ? { Milch: MILCH } : {}), ...(it.wahl || {}) };
       for (const [gruppe, optionen] of Object.entries(wahl)) for (const o of optionen) extras.push({ kategorie: '@' + it.name, name: `${gruppe}: ${o}`, preis_cent: 0 });
+      // Optionale Extras mit Aufpreis nur für dieses Gericht, z. B. Glutenfrei +1,50 € (wie in build_menu.py)
+      for (const [name, preis] of it.aufpreis || []) extras.push({ kategorie: '@' + it.name, name, preis_cent: cent(preis) });
     }
     const bloecke = (k.extras || []).flatMap(b => b.items).concat(k.addons ? menu.addons || [] : []);
     for (const [name, preis] of bloecke) {

@@ -64,7 +64,8 @@ def wahl(it):
     """Auswahl nur für dieses eine Gericht: [(Name, Cent)], z. B. ("Milch: Hafermilch", 0) oder ("Topping: Bacon", 0).
     Je Gruppe (Text vor dem Doppelpunkt) wählt der Gast genau eins; die Datenbank prüft das."""
     gruppen = ({"Milch": MILCH} if it.get("milch") else {}) | it.get("wahl", {})
-    return [(f"{g}: {o}", 0) for g, optionen in gruppen.items() for o in optionen]
+    # Dazu optionale Extras mit Aufpreis nur für dieses Gericht, z. B. ["Glutenfrei", "1,50"] (Häkchen, kein Pflichtfeld)
+    return [(f"{g}: {o}", 0) for g, optionen in gruppen.items() for o in optionen] + [(n, cents(p)) for n, p in it.get("aufpreis", [])]
 
 
 def item_html(it):

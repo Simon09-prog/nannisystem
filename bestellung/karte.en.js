@@ -370,7 +370,7 @@ window.NANNI_EN = {
   'Milchalternativen ohne Aufpreis: Hafer- und Kokosmilch. Beim Bestellen am Handy wählt ihr die Milch direkt aus.': 'Milk alternatives at no extra charge: oat and coconut milk. When ordering by phone, you choose your milk right away.',
   'Dip inklusive': 'Dip included',
   'Bitte Dip wählen': 'Please choose a dip',
-  'Sriracha': 'Sriracha', 'Kräuterquark': 'Herb quark', 'Trüffelmayo': 'Truffle mayo',
+  'Glutenfrei': 'Gluten-free', 'Sriracha': 'Sriracha', 'Kräuterquark': 'Herb quark', 'Trüffelmayo': 'Truffle mayo',
   'Vegane Mayo': 'Vegan mayo',
   'Ketchup': 'Ketchup'
 };

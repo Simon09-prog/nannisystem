@@ -128,8 +128,8 @@
       "items": [
         {"name": "Classic Açaí Bowl", "price": "12,90", "desc": "Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Chiasamen und Kokosflocken – verfeinert mit Dattelsirup.", "tags": ["vegan"]},
         {"name": "Lotus Crunch Açaí Bowl", "price": "13,90", "desc": "Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Soja-Vanillecreme, Chiasamen und Kokosflocken – getoppt mit Lotus Swirl und Lotus Crumble.", "tags": ["vegan"]},
-        {"name": "Apfel Crunch Porridge", "price": "10,50", "desc": "Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.", "tags": ["vegan"]},
-        {"name": "Cherry Porridge", "price": "10,90", "desc": "Warmes, cremiges Porridge mit heißen Kirschen, Chiasamen, Erdnussmus, Banane, Trauben und Granola.", "badge": "Neu"}
+        {"name": "Apfel Crunch Porridge", "price": "10,50", "desc": "Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.", "tags": ["vegan"], "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Cherry Porridge", "price": "10,90", "desc": "Warmes, cremiges Porridge mit heißen Kirschen, Chiasamen, Erdnussmus, Banane, Trauben und Granola.", "badge": "Neu", "aufpreis": [["Glutenfrei", "1,50"]]}
       ],
       "notes": ["Porridge auch mit glutenfreien Zutaten (+1,50 €): glutenfreie Haferflocken, glutenfreier Haferdrink und Mandelmus.", "Unser Granola ist vegan und wird mit glutenfreien Haferflocken hergestellt. Kann Spuren von Gluten enthalten."]
     },
@@ -159,11 +159,11 @@
     {
       "id": "bagels", "name": "Bagels", "sub": "Frisch belegt. Knusprig. Nanni.", "img": "bilder/sunny-crispy.webp",
       "items": [
-        {"name": "Avocado & Poached Egg", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, pochiertes Ei und Sweet-Cream-Senf-Drizzle.", "tags": ["veggie"]},
-        {"name": "Smoky Tofu Bagel", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, Tofu, Pickled Onions und Granatapfel-Drizzle.", "tags": ["vegan"]},
-        {"name": "Sucuk Egg Bagel", "price": "9,90", "desc": "Avocado-Mash, Rucola, Tomate, Rührei, Sucuk und Sriracha-Mayo."},
-        {"name": "Egg Bagel", "price": "8,90", "desc": "Frischkäse, Rucola, Tomate, Rührei, veganes Reibe-Topping und Balsamico.", "tags": ["veggie", "vegan-opt"]},
-        {"name": "Salmon Bagel", "price": "10,90", "desc": "Frisch belegt mit Frischkäse, Rucola, Gurkensalat, Lachs, Pickled Onions, frischem Dill und Dill-Dattelsenf-Dressing. Auch mit veganem Lachs.", "tags": ["vegan-opt"]}
+        {"name": "Avocado & Poached Egg", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, pochiertes Ei und Sweet-Cream-Senf-Drizzle.", "tags": ["veggie"], "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Smoky Tofu Bagel", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, Tofu, Pickled Onions und Granatapfel-Drizzle.", "tags": ["vegan"], "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Sucuk Egg Bagel", "price": "9,90", "desc": "Avocado-Mash, Rucola, Tomate, Rührei, Sucuk und Sriracha-Mayo.", "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Egg Bagel", "price": "8,90", "desc": "Frischkäse, Rucola, Tomate, Rührei, veganes Reibe-Topping und Balsamico.", "tags": ["veggie", "vegan-opt"], "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Salmon Bagel", "price": "10,90", "desc": "Frisch belegt mit Frischkäse, Rucola, Gurkensalat, Lachs, Pickled Onions, frischem Dill und Dill-Dattelsenf-Dressing. Auch mit veganem Lachs.", "tags": ["vegan-opt"], "aufpreis": [["Glutenfrei", "1,50"]]}
       ],
       "notes": ["Alle Bagels gibt es auch glutenfrei (+1,50 €). Kann Spuren von Gluten enthalten.", "Alle veganen Optionen werden mit unserer veganen Creme serviert."],
       "addons": true
