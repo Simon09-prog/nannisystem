@@ -136,3 +136,7 @@ button.nb-sitz { cursor: pointer; }
 
 .nb-aendern { display: block; width: 100%; min-height: 44px; margin-top: 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--espresso); font: 500 .95rem/1 var(--sans); cursor: pointer; }
 .nb-aendern:disabled { opacity: .6; }
+
+/* Hinweis "An der Theke bezahlen": gut sichtbar im Warenkorb und bei den Bestellungen */
+.nb-zahlen-hinweis { margin: 0 0 12px; padding: 12px 16px; border-radius: 14px; background: #fff3c4; color: #5b4700; font-size: .95rem; }
+.nb-zahlen-hinweis b { font-weight: 600; }

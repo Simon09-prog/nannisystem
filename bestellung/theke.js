@@ -18,9 +18,6 @@
     return n;
   }
 
-  // Inhalt eines Elements ersetzen; leere Einträge (null, false) werden übersprungen
-  const fuellen = (el, ...kinder) => el.replaceChildren(...kinder.flat().filter(k => k != null && k !== false));
-
   // ------------------------------------------------------------ Schlüssel
   const MERK = 'nanni:theke-key';
   const ausLink = new URLSearchParams(location.hash.slice(1)).get('k');
@@ -212,7 +209,6 @@
       : b.status === 'angenommen'
         ? [h('button', { type: 'button', onclick: () => statusSetzen(b, 'serviert') }, 'Serviert'),
            h('button', { type: 'button', class: 'zweit', onclick: () => statusSetzen(b, 'neu') }, 'Zurück')]
-        : b.bezahlt_at ? [h('span', { class: 'bezahlt' }, 'Bezahlt')]
         : [h('button', { type: 'button', class: 'zweit', onclick: () => statusSetzen(b, 'angenommen') }, b.status === 'abgelehnt' ? 'Doch annehmen' : 'Zurückholen')];
     return h('article', { class: 'karte' + (b.status === 'neu' && m >= 3 ? ' spaet' : ''), 'data-stand': b.status },
       h('div', { class: 'karte-kopf' },
@@ -246,15 +242,15 @@
       p.notiz && h('span', { class: 'wunsch' }, p.notiz)),
     p.serviert && h('span', { class: 'haken' }, 'serviert'));
 
-  // Servieren: alles oder erst einmal nur die Getränke
-  async function servieren(gruppe, nurGetraenke) {
+  // Servieren: immer alles auf einmal. Damit ist die Bestellung erledigt, bezahlt wird an der Theke an der Kasse.
+  async function servieren(gruppe) {
     for (const b of gruppe) {
-      b.positionen.forEach(p => { if (!nurGetraenke || p.getraenk) p.serviert = true; });
-      if (b.positionen.every(p => p.serviert)) b.status = 'serviert';
+      b.positionen.forEach(p => { p.serviert = true; });
+      b.status = 'serviert';
       b.updated_at = new Date(Date.now() + uhrFehler).toISOString();
     }
     zeichnen();
-    try { await NANNI.rpc('theke_serviert', { p_key: KEY, p_ids: gruppe.map(b => b.id), p_nur_getraenke: !!nurGetraenke }); } catch { netz(false); }
+    try { await NANNI.rpc('theke_serviert', { p_key: KEY, p_ids: gruppe.map(b => b.id) }); } catch { netz(false); }
     abfragen();
   }
 
@@ -274,8 +270,7 @@
       ? [h('button', { type: 'button', onclick: annehmen }, 'Ja, Tisch öffnen'), ablehnKnopf(gruppe, 'Nein, niemand da', 'Wirklich ablehnen?')]
       : neu
       ? [h('button', { type: 'button', onclick: annehmen }, 'Annehmen'), ablehnKnopf(gruppe)]
-      : [offen.some(p => p.getraenk) && offen.some(p => !p.getraenk) && h('button', { type: 'button', class: 'halb', onclick: () => servieren(gruppe, true) }, 'Getränke serviert'),
-         h('button', { type: 'button', onclick: () => servieren(gruppe, false) }, offen.length < alle.length ? 'Rest serviert' : 'Alles serviert'),
+      : [h('button', { type: 'button', onclick: () => servieren(gruppe) }, offen.length < alle.length ? 'Rest serviert' : 'Alles serviert'),
          h('button', { type: 'button', class: 'zweit', onclick: () => gruppe.forEach(b => statusSetzen(b, 'neu')) }, 'Zurück')];
     return h('article', { class: 'karte' + (neu && m >= 3 ? ' spaet' : '') + (zu ? ' neuer-tisch' : ''), 'data-stand': erste.status },
       h('div', { class: 'karte-kopf' },
@@ -293,96 +288,16 @@
       h('div', { class: 'knoepfe' }, knoepfe));
   }
 
-  // ------------------------------------------------------------ Offene Tische und Rechnung
-  // Alles, was an einem Tisch bestellt und noch nicht bezahlt ist, zählt zu seiner Rechnung.
-  function offeneTische() {
-    const tische = new Map();
-    for (const b of bestellungen) {
-      if (b.bezahlt_at || b.status === 'abgelehnt' || b.tisch_id == null) continue;
-      const t = tische.get(b.tisch_id) || { id: b.tisch_id, name: b.tisch, bereich: b.bereich, summe: 0, zeilen: [] };
-      // Jede Position mit dem, was davon noch offen ist (bei getrennt zahlen kann ein Teil schon bezahlt sein)
-      b.positionen.forEach((p, pos) => {
-        const rest = p.menge - (p.bezahlt || 0);
-        if (rest <= 0) return;
-        const einzel = p.preis_cent + p.extras.reduce((s, x) => s + x.preis_cent, 0);
-        t.zeilen.push({ id: b.id, pos, name: p.name, extras: p.extras, rest, einzel });
-        t.summe += rest * einzel;
-      });
-      tische.set(b.tisch_id, t);
-    }
-    return [...tische.values()].map(t => ({ ...t, zahlen: zahlen.some(z => z.tisch_id === t.id) }))
-      .sort((a, b) => b.zahlen - a.zahlen || a.name.localeCompare(b.name, 'de', { numeric: true }) || a.bereich.localeCompare(b.bereich, 'de'));
-  }
-
+  // ------------------------------------------------------------ Kellner-Rufe
+  // Bezahlt wird an der Kasse; die Theke führt keine Rechnung mehr. Hier stehen nur noch die Tische, die rufen.
   function tischeZeichnen() {
-    const liste = offeneTische();
-    $('tische').hidden = !liste.length && !rufe.length;
-    const rufKnoepfe = rufe.map(r => h('button', { type: 'button', class: 'ruf', onclick: async () => {
+    $('tische').hidden = !rufe.length;
+    $('tische-liste').replaceChildren(...rufe.map(r => h('button', { type: 'button', class: 'ruf', onclick: async () => {
       rufe = rufe.filter(x => x !== r); tischeZeichnen();
       try { await NANNI.rpc('theke_ruf_erledigt', { p_key: KEY, p_tisch: r.tisch_id }); } catch { netz(false); }
       abfragen();
-    } }, h('b', {}, 'Tisch ' + r.tisch), r.bereich && h('small', {}, r.bereich), h('em', {}, 'ruft · erledigt?')));
-    $('tische-liste').replaceChildren(...rufKnoepfe, ...liste.map(t => h('button', { type: 'button', class: t.zahlen && 'zahlen', onclick: () => rechnungZeigen(t.id) },
-      h('b', {}, 'Tisch ' + t.name), t.bereich && h('small', {}, t.bereich), h('span', {}, euro(t.summe)), t.zahlen && h('em', {}, 'möchte zahlen'))));
+    } }, h('b', {}, 'Tisch ' + r.tisch), r.bereich && h('small', {}, r.bereich), h('em', {}, 'ruft · erledigt?'))));
   }
-
-  const datum = d => d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
-
-  // Rechnung eines Tisches. Ohne Auswahl wird alles abgerechnet; mit den Zählern nur ein Teil (getrennt zahlen).
-  function rechnungZeigen(tischId) {
-    const t = offeneTische().find(x => x.id === tischId);
-    const d = $('rechnung');
-    if (!t) { if (d.open) d.close(); return; }
-    const zu = () => h('button', { type: 'button', class: 'zweit', onclick: () => d.close() }, 'Schließen');
-    const wahl = t.zeilen.map(() => 0);   // wie viele Stück je Zeile gerade ausgewählt sind
-    const wahlSumme = () => t.zeilen.reduce((s, z, i) => s + z.einzel * wahl[i], 0);
-    let sicher = false;
-    const bezahlt = h('button', { type: 'button', onclick: zahlen });
-    const beschriften = () => {
-      sicher = false; bezahlt.classList.remove('warn');
-      bezahlt.textContent = wahlSumme() ? 'Auswahl bezahlt · ' + euro(wahlSumme()) : 'Alles bezahlt · ' + euro(t.summe);
-    };
-    // Bezahlt braucht zwei Tipps, damit kein Tisch aus Versehen abgerechnet wird
-    async function zahlen() {
-      if (!sicher) { sicher = true; bezahlt.textContent = 'Wirklich bezahlt? ' + euro(wahlSumme() || t.summe); bezahlt.classList.add('warn'); return; }
-      bezahlt.disabled = true;
-      try {
-        const auswahl = wahlSumme() ? t.zeilen.map((z, i) => ({ id: z.id, pos: z.pos, menge: wahl[i] })).filter(x => x.menge > 0) : null;
-        const r = await NANNI.rpc('theke_bezahlt', { p_key: KEY, p_tisch: t.id, ...(auswahl && { p_auswahl: auswahl }) });
-        if (!r.ok) throw new Error('abgelehnt');
-        fuellen(d, 
-          h('header', {}, h('h2', {}, 'Bezahlt'), h('span', { class: 'ort' }, 'Tisch ' + t.name + (t.bereich ? ' · ' + t.bereich : ''))),
-          h('p', { class: 'betrag' }, euro(r.summe_cent)),
-          h('p', { class: 'datum' }, datum(new Date(r.bezahlt_at))),
-          r.rest && h('p', { class: 'klein' }, 'An diesem Tisch ist noch etwas offen.'),
-          h('div', { class: 'knoepfe' },
-            r.rest && h('button', { type: 'button', onclick: async () => { await abfragen(); rechnungZeigen(t.id); } }, 'Rest anzeigen'), zu()));
-        abfragen();
-      } catch { bezahlt.disabled = false; bezahlt.textContent = 'Hat nicht geklappt. Noch einmal?'; }
-    }
-    const zaehler = i => {
-      const zahl = h('output', {}, '0');
-      const schritt = n => { wahl[i] = Math.max(0, Math.min(t.zeilen[i].rest, wahl[i] + n)); zahl.textContent = wahl[i]; zeile[i].classList.toggle('gewaehlt', wahl[i] > 0); beschriften(); };
-      return h('span', { class: 'teil' },
-        h('button', { type: 'button', 'aria-label': 'Weniger', onclick: () => schritt(-1) }, '−'), zahl,
-        h('button', { type: 'button', 'aria-label': 'Mehr', onclick: () => schritt(1) }, '+'));
-    };
-    const zeile = t.zeilen.map((z, i) => h('li', {},
-      h('span', { class: 'menge' }, z.rest + ' ×'),
-      h('span', { class: 'name' }, z.name, z.extras.length > 0 && h('span', { class: 'extra' }, '+ ' + z.extras.map(x => x.name).join(', '))),
-      h('span', { class: 'preis' }, euro(z.einzel * z.rest)),
-      zaehler(i)));
-    fuellen(d, 
-      h('header', {}, h('h2', {}, 'Rechnung Tisch ' + t.name), t.bereich && h('span', { class: 'ort' }, t.bereich)),
-      h('p', { class: 'datum' }, datum(new Date(Date.now() + uhrFehler))),
-      h('ul', { class: 'posten' }, zeile),
-      h('div', { class: 'summe' }, h('span', {}, 'Summe'), h('b', {}, euro(t.summe))),
-      h('p', { class: 'klein' }, 'Getrennt zahlen: rechts mit + die Stücke wählen, die jetzt bezahlt werden. Übersicht zum Kassieren, den Kassenbon gibt es wie gewohnt aus eurer Kasse.'),
-      h('div', { class: 'knoepfe' }, bezahlt, zu()));
-    beschriften();
-    if (!d.open) d.showModal();
-  }
-  $('rechnung').addEventListener('click', ev => { if (ev.target === $('rechnung')) $('rechnung').close(); });
 
   function zeichnen() {
     const spalten = {

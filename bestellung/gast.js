@@ -102,7 +102,7 @@
     .catch(() => hinweis('Bestellen am Handy ist gerade nicht erreichbar. Bestellt bitte direkt bei uns.'));
 
   function starten(info) {
-    document.head.append(h('link', { rel: 'stylesheet', href: 'bestellung/gast.css?v=18' }));
+    document.head.append(h('link', { rel: 'stylesheet', href: 'bestellung/gast.css?v=20' }));
     // Bestellt werden kann nur, wenn die Theke es nicht pausiert hat und das Café geöffnet ist
     const bestellbar = info.aktiv && info.offen !== false;
 
@@ -128,7 +128,7 @@
     }
     const ausverkauft = new Set(info.ausverkauft || []);
     const tischName = t => 'Tisch ' + t.name + (t.bereich ? ' · ' + t.bereich : '');
-    korb = korb.filter(z => !ausverkauft.has(z.name) && !(z.name === KUCHEN_DEAL && info.kuchen === false));   // was inzwischen ausverkauft ist, fliegt aus dem Korb
+    korb = korb.filter(z => !ausverkauft.has(z.name) && z.name !== KUCHEN_DEAL);   // was inzwischen ausverkauft ist, fliegt aus dem Korb
     const zeilenPreis = z => (z.cent + z.extras.reduce((s, x) => s + x.cent, 0)) * z.menge;
     const korbSumme = () => korb.reduce((s, z) => s + zeilenPreis(z), 0);
     const korbAnzahl = () => korb.reduce((s, z) => s + z.menge, 0);
@@ -169,10 +169,9 @@
           let eigene = [];
           try { eigene = JSON.parse(li.dataset.x || '[]').map(([name, cent]) => ({ name, cent })); } catch { /* ohne Auswahl */ }
           const artikel = { name: li.dataset.n, cent: +li.dataset.p, text: li.querySelector(':scope > p')?.textContent || '', extras: [...extras, ...eigene] };
-          // Kaffee & Kuchen Deal: sichtbar, aber nur montags 12–18 Uhr bestellbar; die Datenbank sagt, ob gerade Kuchenzeit ist
-          if (artikel.name === KUCHEN_DEAL && info.kuchen === false) {
-            li.classList.add('nb-aus');
-            li.querySelector('.mi-top').append(h('span', { class: 'nb-ausverkauft' }, 'nur Mo 12–18 Uhr'));
+          // Kaffee & Kuchen Deal: wird nie über die Karte bestellt. Der Plus-Knopf sagt nur, dass er unten an der Theke bestellt wird.
+          if (artikel.name === KUCHEN_DEAL) {
+            li.querySelector('.mi-top').append(h('button', { class: 'nb-plus', type: 'button', 'aria-label': artikel.name + ' bestellen', onclick: kuchenHinweis }, zeichen(PLUS)));
             continue;
           }
           if (ausverkauft.has(artikel.name)) {
@@ -214,6 +213,16 @@
       return h('div', { class: 'nb-zaehler' },
         h('button', { type: 'button', 'aria-label': 'Weniger', onclick: () => schritt(-1) }, zeichen(MINUS)), zahl,
         h('button', { type: 'button', 'aria-label': 'Mehr', onclick: () => schritt(1) }, zeichen(PLUS)));
+    }
+
+    // Hinweis im Warenkorb und bei den Bestellungen: bezahlt wird nicht am Handy
+    const zahlenHinweis = () => h('p', { class: 'nb-zahlen-hinweis' }, h('b', {}, 'An der Theke bezahlen.'), ' Bezahlt wird nicht am Handy, sondern bei uns an der Theke.');
+
+    // ---------------------------------------------------------- Blatt: Kaffee & Kuchen Deal nur unten an der Theke
+    function kuchenHinweis() {
+      const b = blatt('Bitte unten bestellen', KUCHEN_DEAL);
+      b.inhalt.append(h('p', { class: 'nb-bescheid' }, h('b', {}, 'Den Kaffee & Kuchen Deal bestellt ihr bitte unten an der Theke.')));
+      b.fuss.append(h('button', { class: 'nb-knopf mitte', type: 'button', onclick: () => b.d.close() }, 'Alles klar'));
     }
 
     // ---------------------------------------------------------- Blatt: Artikel hinzufügen
@@ -368,7 +377,7 @@
       tischZeileZeichnen();
       b.inhalt.append(liste);
       b.fuss.append(info.wahl ? tischZeile : h('div', { class: 'nb-tischzeile fest' }, h('b', {}, tischName(tisch))), h('div', { class: 'nb-summe' }, h('span', {}, 'Summe'), summe), fehler,
-        h('p', { class: 'nb-klein' }, 'Bezahlt wird bei uns an der Theke.'), senden);
+        zahlenHinweis(), senden);
       zeichnen();
     }
 
@@ -384,7 +393,8 @@
       const fertig = () => { try { sessionStorage.setItem(GRUPPE, String(Date.now())); } catch { /* egal */ } b.d.close(); weiter(); };
       const mehrere = () => {
         b.inhalt.replaceChildren(h('p', { class: 'nb-bescheid' }, h('b', {}, 'Bestellt am besten gleichzeitig.'),
-          ' Dann kommen Essen und Getränke für euren ganzen Tisch zusammen an. Sagt kurz den anderen Bescheid, dass alle jetzt bestellen, oder gebt alles gemeinsam von einem Handy auf.'));
+          ' Dann kommen Essen und Getränke für euren ganzen Tisch zusammen an. Sagt kurz den anderen Bescheid, dass alle jetzt bestellen, oder gebt alles gemeinsam von einem Handy auf.'),
+          h('p', { class: 'nb-bescheid' }, h('b', {}, 'Gebt dabei alle dieselbe Tischnummer an.')));
         b.fuss.replaceChildren(h('button', { class: 'nb-knopf mitte', type: 'button', onclick: fertig }, 'Alles klar, abschicken'),
           h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => b.d.close() }, 'Noch kurz warten'));
       };
@@ -417,7 +427,7 @@
     const STAND = {
       neu: ['Ist bei uns angekommen', 'Wir schauen gleich drauf.'],
       angenommen: ['Wird gerade zubereitet', 'Wir bringen es euch an den Tisch.'],
-      serviert: ['Serviert', 'Lasst es euch schmecken.'],
+      serviert: ['Serviert', 'Lasst es euch schmecken. Bezahlt wird an der Theke.'],
       abgelehnt: ['Konnten wir nicht annehmen', 'Kommt bitte kurz zu uns an die Theke.']
     };
     const BEZAHLT = ['Bezahlt', 'Danke für euren Besuch.'];
@@ -430,7 +440,7 @@
         h('ul', {}, b.zeilen.map(z => h('li', {}, z.menge + ' × ' + z.name, z.zusatz && h('small', {}, ' · ' + z.zusatz)))),
         h('footer', {}, h('span', {}, b.tisch), h('span', {}, euro(b.summe))),
         b.status === 'neu' && !b.bezahlt && b.korb && bestellbar && h('button', { class: 'nb-aendern', type: 'button', onclick: ev => aendern(b, ev.currentTarget) }, 'Bestellung ändern'),
-        b.bezahlt && /^https:\/\//.test(info.bewertung_url || '') && h('a', { class: 'nb-bewerten', href: info.bewertung_url, target: '_blank', rel: 'noopener' }, 'Hat es euch gefallen? Bewertet uns'))));
+        b.status === 'serviert' && /^https:\/\//.test(info.bewertung_url || '') && h('a', { class: 'nb-bewerten', href: info.bewertung_url, target: '_blank', rel: 'noopener' }, 'Hat es euch gefallen? Bewertet uns'))));
     }
     // Bestellung ändern: geht nur, solange die Theke sie noch nicht angenommen hat.
     // Die Bestellung wird zurückgezogen und liegt wieder im Warenkorb, dort kann der Gast sie anpassen und neu abschicken.
@@ -450,19 +460,19 @@
     }
 
     function standBlatt() {
-      const b = blatt('Eure Bestellungen', 'Bezahlt wird bei uns an der Theke.');
+      const b = blatt('Eure Bestellungen');
       standListe = b.inhalt; standZeichnen();
       b.d.addEventListener('close', () => { standListe = null; });
       // Bezahlt wird an der Theke; einen Knopf "Wir möchten zahlen" gibt es nicht.
-      b.fuss.append(h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => b.d.close() }, 'Weiter in der Karte'));
+      b.fuss.append(zahlenHinweis(), h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => b.d.close() }, 'Weiter in der Karte'));
     }
 
     // Regelmäßig nachfragen, solange etwas offen ist und die Seite sichtbar ist
     let wecker = null;
     async function standAbfragen() {
       clearTimeout(wecker);
-      // Nachfragen, bis alles bezahlt oder abgelehnt ist: zügig, solange noch etwas in Arbeit ist, sonst gemächlich
-      const offen = bestellungen.filter(b => !b.bezahlt && b.status !== 'abgelehnt');
+      // Nachfragen, bis alles serviert oder abgelehnt ist (bezahlt wird an der Theke, das sieht die Karte nicht mehr)
+      const offen = bestellungen.filter(b => !fertig(b));
       if (!offen.length || document.hidden) return;
       try {
         const antwort = await NANNI.rpc('bestellung_status', { p_ids: offen.map(b => b.id) });
@@ -477,7 +487,7 @@
         }
         if (neu) { merken.schreiben('bestellungen', bestellungen); leisteZeichnen(); standZeichnen(); }
       } catch { /* beim nächsten Mal wieder versuchen */ }
-      wecker = setTimeout(standAbfragen, offen.some(b => !fertig(b)) ? 5000 : 15000);
+      wecker = setTimeout(standAbfragen, 5000);
     }
     document.addEventListener('visibilitychange', standAbfragen);
 
