@@ -98,13 +98,13 @@
 
   // Handys halten offene Tabs oft tagelang im Speicher. Scannt man den Code später wieder, springt der Browser
   // nur zurück in den alten Tab, ohne ihn neu zu laden, und die alte Tischnummer stünde noch da.
-  // Darum: Kommt die Seite aus dem Zwischenspeicher zurück, oder war sie länger als 20 Minuten bzw. über Nacht
+  // Darum: Kommt die Seite aus dem Zwischenspeicher zurück, oder war sie länger als 3 Stunden bzw. über Nacht
   // im Hintergrund, wird sie neu geladen. Dann gilt die Zeitgrenze oben und die Tischnummer wird neu abgefragt.
   window.addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); });
   let wegSeit = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { wegSeit = Date.now(); return; }
-    if (wegSeit && (Date.now() - wegSeit > 20 * 60e3 || new Date().toDateString() !== heute)) location.reload();
+    if (wegSeit && (Date.now() - wegSeit > 3 * STUNDE || new Date().toDateString() !== heute)) location.reload();
   });
 
   // Erst wenn die Karte ihren aktuellen Stand aus der Datenbank hat (karte-live.js), kommen die Plus-Knöpfe dazu
@@ -128,14 +128,14 @@
     let korb = merken.lesen('korb', []);
     let bestellungen = merken.lesen('bestellungen', []).filter(b => Date.now() - b.zeit < 12 * STUNDE);
     // Beim Laden-Code fragt die Karte bei jedem neuen Öffnen des Links nach der Tischnummer.
-    // Nur beim kurzen Neuladen im selben Tab bleibt sie erhalten (sessionStorage): am selben Tag und höchstens 20 Minuten
-    // nach der Wahl. Wer später oder am nächsten Tag wieder scannt, muss die Tischnummer neu eingeben.
+    // Im selben Tab bleibt sie erhalten (sessionStorage): am selben Tag und höchstens 3 Stunden nach der Wahl.
+    // Wer später oder am nächsten Tag wieder scannt, muss die Tischnummer neu eingeben.
     let tisch = info.wahl ? null : { name: info.tisch, bereich: info.bereich };
     const SITZ = 'nanni:sitz:' + code;
     if (info.wahl) {
       try {
         const alt = JSON.parse(sessionStorage.getItem(SITZ));
-        if (alt && alt.tag === heute && Date.now() - alt.zeit < 20 * 60e3) tisch = info.tische.find(t => t.id === alt.id) || null;
+        if (alt && alt.tag === heute && Date.now() - alt.zeit < 3 * STUNDE) tisch = info.tische.find(t => t.id === alt.id) || null;
       } catch { /* kein Speicher: einfach neu fragen */ }
     }
     const ausverkauft = new Set(info.ausverkauft || []);
