@@ -105,7 +105,9 @@
   // Ein Tisch gilt als geschlossen, bis die Theke seine erste Bestellung annimmt
   const geschlossen = b => tischeOffen !== null && b.tisch_id != null && !tischeOffen.has(b.tisch_id);
   const zahlenGesehen = new Set(), rufeGesehen = new Set();
-  const tischText = t => 'Tisch ' + t.tisch + (t.bereich ? ' ' + t.bereich : '');
+  // Tische mit Nummer heißen "Tisch 104", Tische mit Namen (z. B. "Hochtisch 1") stehen für sich
+  const tischWort = name => /^\d/.test(name) ? 'Tisch ' + name : name;
+  const tischText = t => tischWort(t.tisch) + (t.bereich ? ' ' + t.bereich : '');
   let uhrFehler = 0;            // Unterschied zwischen der Uhr dieses Geräts und der Datenbank
   const gesehen = new Set();    // IDs, für die schon gegongt wurde
   let ersterAbruf = true, letzteErinnerung = 0, fehlversuche = 0;
@@ -212,8 +214,8 @@
         : [h('button', { type: 'button', class: 'zweit', onclick: () => statusSetzen(b, 'angenommen') }, b.status === 'abgelehnt' ? 'Doch annehmen' : 'Zurückholen')];
     return h('article', { class: 'karte' + (b.status === 'neu' && m >= 3 ? ' spaet' : ''), 'data-stand': b.status },
       h('div', { class: 'karte-kopf' },
-        h('b', {}, 'Tisch ' + b.tisch),
-        h('span', { class: 'ort' }, b.bereich && h('span', { class: /drau/i.test(b.bereich) && 'aussen' }, b.bereich)),
+        h('b', {}, tischWort(b.tisch)),
+        h('span', { class: 'ort' }, b.bereich && h('span', { class: /drau|terrasse/i.test(b.bereich) && 'aussen' }, b.bereich)),
         h('time', {}, fertig ? uhr(b) : (m < 1 ? 'gerade eben' : 'vor ' + m + ' Min'))),
       h('ul', { class: 'posten' }, b.positionen.map(p => h('li', {},
         h('span', { class: 'menge' }, p.menge + ' ×'),
@@ -274,8 +276,8 @@
          h('button', { type: 'button', class: 'zweit', onclick: () => gruppe.forEach(b => statusSetzen(b, 'neu')) }, 'Zurück')];
     return h('article', { class: 'karte' + (neu && m >= 3 ? ' spaet' : '') + (zu ? ' neuer-tisch' : ''), 'data-stand': erste.status },
       h('div', { class: 'karte-kopf' },
-        h('b', {}, 'Tisch ' + erste.tisch),
-        h('span', { class: 'ort' }, erste.bereich && h('span', { class: /drau/i.test(erste.bereich) && 'aussen' }, erste.bereich)),
+        h('b', {}, tischWort(erste.tisch)),
+        h('span', { class: 'ort' }, erste.bereich && h('span', { class: /drau|terrasse/i.test(erste.bereich) && 'aussen' }, erste.bereich)),
         h('time', {}, m < 1 ? 'gerade eben' : 'vor ' + m + ' Min')),
       zu && h('p', { class: 'frage' }, h('b', {}, 'Neuer Tisch.'), ' Sitzt dort jemand?'),
       beides
@@ -296,7 +298,7 @@
       rufe = rufe.filter(x => x !== r); tischeZeichnen();
       try { await NANNI.rpc('theke_ruf_erledigt', { p_key: KEY, p_tisch: r.tisch_id }); } catch { netz(false); }
       abfragen();
-    } }, h('b', {}, 'Tisch ' + r.tisch), r.bereich && h('small', {}, r.bereich), h('em', {}, 'ruft · erledigt?'))));
+    } }, h('b', {}, tischWort(r.tisch)), r.bereich && h('small', {}, r.bereich), h('em', {}, 'ruft · erledigt?'))));
   }
 
   function zeichnen() {
