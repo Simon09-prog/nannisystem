@@ -499,3 +499,26 @@ test('Glutenfrei: bei Porridge und Bagels als Extra wählbar, +1,50 € wird ein
   // Nicht bei Gerichten ohne glutenfreie Variante, z. B. Açaí Bowl
   assert.equal((await bestellen('Classic Açaí Bowl', ['Glutenfrei'])).fehler, 'artikel');
 });
+
+test('Theke zeigt nur den heutigen Tag: Bestellungen, offene Tische und Rufe vom Vortag sind weg', async () => {
+  const tischCode = (await rpc('theke_tische', { p_key: K })).tische.at(-1).code;
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  const b = await rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name: 'Espresso', menge: 1, extras: [] }] });
+  assert.equal(b.ok, true);
+  let t = await rpc('theke_bestellungen', { p_key: K });
+  assert.ok(t.bestellungen.some(x => x.id === b.id));
+  // Einen Tag zurückdatieren, noch nicht angenommen und nicht bezahlt
+  await s.db.query("update bestellungen set created_at = now() - interval '1 day', status = 'neu' where id = $1", [b.id]);
+  await s.db.query("update tische set offen_seit = now() - interval '1 day', ruf_at = now() - interval '1 day' where code = $1", [tischCode]);
+  t = await rpc('theke_bestellungen', { p_key: K });
+  assert.equal(t.bestellungen.some(x => x.id === b.id), false);
+  assert.equal(t.rufe.length, 0);
+  const tischId = (await s.db.query('select id from tische where code = $1', [tischCode])).rows[0].id;
+  assert.equal(t.tische_offen.includes(tischId), false);
+  // Liegen gebliebene Bestellungen vom Vortag sperren den Tisch nicht
+  await s.db.query("update bestellungen set created_at = now() - interval '1 day', status = 'neu' where tisch_id = $1", [tischId]);
+  for (let i = 0; i < 3; i++) assert.equal((await rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name: 'Espresso', menge: 1, extras: [] }] })).ok, true);
+  await s.db.query("update bestellungen set status = 'serviert' where tisch_id = $1", [tischId]);
+  await s.db.query("update tische set offen_seit = null, ruf_at = null where code = $1", [tischCode]);
+  await s.db.query("update bestellungen set status = 'serviert' where id = $1", [b.id]);
+});

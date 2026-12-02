@@ -113,7 +113,7 @@
     .catch(() => hinweis('Bestellen am Handy ist gerade nicht erreichbar. Bestellt bitte direkt bei uns.'));
 
   function starten(info) {
-    document.head.append(h('link', { rel: 'stylesheet', href: 'bestellung/gast.css?v=20' }));
+    document.head.append(h('link', { rel: 'stylesheet', href: 'bestellung/gast.css?v=21' }));
     // Bestellt werden kann nur, wenn die Theke es nicht pausiert hat und das Café geöffnet ist
     const bestellbar = info.aktiv && info.offen !== false;
 
@@ -161,7 +161,10 @@
     const sitzLeiste = h(info.wahl ? 'button' : 'div', { class: 'nb-sitz', type: info.wahl && 'button', onclick: () => info.wahl && bestellbar && tischWaehlen() });
     document.querySelector('.chips-wrap')?.prepend(sitzLeiste);
     tischZeichnen();
-    document.getElementById('status').after(h('br'), tischKnopf);
+    // Viele Gäste merken sonst nicht, dass sie wirklich selbst vom Tisch aus bestellen (Wunsch von Nanni): groß und fett sagen
+    const vomTisch = bestellbar && h('p', { class: 'nb-vomtisch' }, h('b', {}, 'Ihr bestellt direkt vom Tisch aus!'),
+      h('span', {}, 'Einfach auf das Plus tippen und abschicken. Wir bringen alles an euren Tisch.'));
+    document.getElementById('status').after(...[vomTisch || h('br'), tischKnopf]);
 
     // ---------------------------------------------------------- Plus-Knöpfe in der Karte
     const knoepfe = new Map();   // Artikelname -> Knopf, damit er die Menge im Korb zeigen kann

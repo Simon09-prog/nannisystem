@@ -198,6 +198,8 @@ window.NANNI_EN = {
   'Extras': 'Extras', 'Wunsch dazu': 'Special request',
   'z. B. mit Hafermilch, koffeinfrei, ohne Zwiebeln': 'e.g. with oat milk, decaf, no onions',
   'Fragen zu Allergenen oder Zusatzstoffen? Tippt unten auf „Kellner rufen“, wir helfen gern.': 'Questions about allergens or additives? Tap “Call a waiter” below – we’re happy to help.',
+  'Ihr bestellt direkt vom Tisch aus!': 'You order right here from your table!',
+  'Einfach auf das Plus tippen und abschicken. Wir bringen alles an euren Tisch.': 'Just tap the plus and send your order. We bring everything to your table.',
   'Hinzufügen': 'Add', 'ausverkauft': 'sold out',
   'nur Mo 12–18 Uhr': 'Mon 12–6 pm only',
   'Den Kaffee & Kuchen Deal gibt es nur montags von 12 bis 18 Uhr. Nehmt ihn bitte aus der Bestellung.': 'The coffee & cake deal is only available on Mondays from 12 to 6 pm. Please remove it from your order.',

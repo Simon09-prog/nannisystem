@@ -321,7 +321,9 @@ begin
   end if;
 
   -- Bremse gegen Unfug: höchstens 3 noch nicht angenommene Bestellungen je Tisch
-  if (select count(*) from bestellungen where tisch_id = t.id and status = 'neu') >= 3 then
+  -- (nur von heute: was vom Vortag liegen geblieben ist, zeigt die Theke nicht mehr und darf den Tisch nicht sperren)
+  if (select count(*) from bestellungen where tisch_id = t.id and status = 'neu'
+        and created_at >= date_trunc('day', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin') >= 3 then
     return jsonb_build_object('ok', false, 'fehler', 'zuviele');
   end if;
 
@@ -457,19 +459,21 @@ end $$;
 -- alles von heute und die Tische, die zahlen möchten
 create or replace function theke_bestellungen(p_key text) returns jsonb
 language plpgsql security definer set search_path = public as $$
+declare
+  -- Die Theke zeigt nur den heutigen Tag (deutsche Zeit). Am nächsten Morgen steht alles wieder auf null:
+  -- keine Bestellungen, offenen Tische oder Kellner-Rufe vom Vortag mehr.
+  v_heute timestamptz := date_trunc('day', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin';
 begin
   if not _theke_ok(p_key) then return jsonb_build_object('ok', false, 'fehler', _fehler()); end if;
   return jsonb_build_object('ok', true, 'jetzt', now(), 'aktiv', (select aktiv from einstellungen),
-    'tische_offen', coalesce((select jsonb_agg(id) from tische where offen_seit is not null), '[]'::jsonb),
-    'zahlen', coalesce((select jsonb_agg(jsonb_build_object('tisch_id', id, 'tisch', name, 'bereich', bereich, 'seit', zahlen_at)) from tische where zahlen_at is not null), '[]'::jsonb),
-    'rufe', coalesce((select jsonb_agg(jsonb_build_object('tisch_id', id, 'tisch', name, 'bereich', bereich, 'seit', ruf_at) order by ruf_at) from tische where ruf_at is not null), '[]'::jsonb),
+    'tische_offen', coalesce((select jsonb_agg(id) from tische where offen_seit >= v_heute), '[]'::jsonb),
+    'zahlen', coalesce((select jsonb_agg(jsonb_build_object('tisch_id', id, 'tisch', name, 'bereich', bereich, 'seit', zahlen_at)) from tische where zahlen_at >= v_heute), '[]'::jsonb),
+    'rufe', coalesce((select jsonb_agg(jsonb_build_object('tisch_id', id, 'tisch', name, 'bereich', bereich, 'seit', ruf_at) order by ruf_at) from tische where ruf_at >= v_heute), '[]'::jsonb),
     'bestellungen', coalesce(
     (select jsonb_agg(jsonb_build_object('id', id, 'nr', nr, 'tisch_id', tisch_id, 'tisch', tisch, 'bereich', bereich, 'status', status,
         'summe_cent', summe_cent, 'positionen', positionen, 'created_at', created_at, 'updated_at', updated_at, 'bezahlt_at', bezahlt_at) order by created_at)
       from bestellungen
-      where status in ('neu', 'angenommen')
-         or (bezahlt_at is null and status <> 'abgelehnt' and created_at > now() - interval '18 hours')
-         or created_at >= date_trunc('day', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin'),
+      where created_at >= v_heute),
     '[]'::jsonb));
 end $$;
 
