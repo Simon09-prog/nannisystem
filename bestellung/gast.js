@@ -96,6 +96,17 @@
   }
   setTimeout(() => location.reload(), restzeit + 1000);   // läuft die Zeit ab, während die Karte offen ist: neu laden, dann greift der Hinweis
 
+  // Handys halten offene Tabs oft tagelang im Speicher. Scannt man den Code später wieder, springt der Browser
+  // nur zurück in den alten Tab, ohne ihn neu zu laden, und die alte Tischnummer stünde noch da.
+  // Darum: Kommt die Seite aus dem Zwischenspeicher zurück, oder war sie länger als 20 Minuten bzw. über Nacht
+  // im Hintergrund, wird sie neu geladen. Dann gilt die Zeitgrenze oben und die Tischnummer wird neu abgefragt.
+  window.addEventListener('pageshow', ev => { if (ev.persisted) location.reload(); });
+  let wegSeit = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { wegSeit = Date.now(); return; }
+    if (wegSeit && (Date.now() - wegSeit > 20 * 60e3 || new Date().toDateString() !== heute)) location.reload();
+  });
+
   // Erst wenn die Karte ihren aktuellen Stand aus der Datenbank hat (karte-live.js), kommen die Plus-Knöpfe dazu
   Promise.all([NANNI.rpc('tisch_info', { p_code: code }), window.NANNI_KARTE])
     .then(([info]) => info && info.ok ? starten(info) : hinweis('Dieser Bestell-Link gilt nicht mehr. Scannt den Code am Tisch bitte neu oder bestellt direkt bei uns.'))
@@ -117,13 +128,14 @@
     let korb = merken.lesen('korb', []);
     let bestellungen = merken.lesen('bestellungen', []).filter(b => Date.now() - b.zeit < 12 * STUNDE);
     // Beim Laden-Code fragt die Karte bei jedem neuen Öffnen des Links nach der Tischnummer.
-    // Nur beim Neuladen im selben Tab bleibt sie erhalten (sessionStorage), höchstens drei Stunden.
+    // Nur beim kurzen Neuladen im selben Tab bleibt sie erhalten (sessionStorage): am selben Tag und höchstens 20 Minuten
+    // nach der Wahl. Wer später oder am nächsten Tag wieder scannt, muss die Tischnummer neu eingeben.
     let tisch = info.wahl ? null : { name: info.tisch, bereich: info.bereich };
     const SITZ = 'nanni:sitz:' + code;
     if (info.wahl) {
       try {
         const alt = JSON.parse(sessionStorage.getItem(SITZ));
-        if (alt && Date.now() - alt.zeit < 3 * STUNDE) tisch = info.tische.find(t => t.id === alt.id) || null;
+        if (alt && alt.tag === heute && Date.now() - alt.zeit < 20 * 60e3) tisch = info.tische.find(t => t.id === alt.id) || null;
       } catch { /* kein Speicher: einfach neu fragen */ }
     }
     const ausverkauft = new Set(info.ausverkauft || []);
@@ -292,7 +304,7 @@
       const bereiche = h('div', { class: 'nb-bereiche' });
       const nehmen = t => {
         tisch = t;
-        try { sessionStorage.setItem(SITZ, JSON.stringify({ id: t.id, zeit: Date.now() })); } catch { /* egal */ }
+        try { sessionStorage.setItem(SITZ, JSON.stringify({ id: t.id, zeit: Date.now(), tag: heute })); } catch { /* egal */ }
         tischZeichnen(); leisteZeichnen(); b.d.close(); danach?.();
       };
       const pruefen = () => {
