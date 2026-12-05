@@ -158,12 +158,13 @@
     },
     {
       "id": "bagels", "name": "Bagels", "sub": "Frisch belegt. Knusprig. Nanni.", "img": "bilder/sunny-crispy.webp",
+      "callout": {"title": "Handmade Bagels", "text": "Unsere Signature Bagels werden exklusiv für uns von einem Bäckermeister nach unseren Vorstellungen gebacken. Goldbraun, mit aromatischen Kürbiskernen und einer ganz individuellen Form. Bei uns frisch und mit viel Liebe für euch belegt."},
       "items": [
-        {"name": "Avocado & Poached Egg", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, pochiertes Ei und Sweet-Cream-Senf-Drizzle.", "tags": ["veggie"], "aufpreis": [["Glutenfrei", "1,50"]]},
-        {"name": "Smoky Tofu Bagel", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, Tofu, Pickled Onions und Granatapfel-Drizzle.", "tags": ["vegan"], "aufpreis": [["Glutenfrei", "1,50"]]},
-        {"name": "Sucuk Egg Bagel", "price": "9,90", "desc": "Avocado-Mash, Rucola, Tomate, Rührei, Sucuk und Sriracha-Mayo.", "aufpreis": [["Glutenfrei", "1,50"]]},
-        {"name": "Egg Bagel", "price": "8,90", "desc": "Frischkäse, Rucola, Tomate, Rührei, veganes Reibe-Topping und Balsamico.", "tags": ["veggie", "vegan-opt"], "aufpreis": [["Glutenfrei", "1,50"]]},
-        {"name": "Salmon Bagel", "price": "10,90", "desc": "Frisch belegt mit Frischkäse, Rucola, Gurkensalat, Lachs, Pickled Onions, frischem Dill und Dill-Dattelsenf-Dressing. Auch mit veganem Lachs.", "tags": ["vegan-opt"], "aufpreis": [["Glutenfrei", "1,50"]]}
+        {"name": "Avocado & Poached Egg", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, pochiertes Ei und Sweet-Cream-Senf-Drizzle.", "tags": ["veggie"], "badge": "Handmade", "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Smoky Tofu Bagel", "price": "9,90", "desc": "Frischkäse, Rucola, Tomaten, Avocado, Tofu, Pickled Onions und Granatapfel-Drizzle.", "tags": ["vegan"], "badge": "Handmade", "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Sucuk Egg Bagel", "price": "9,90", "desc": "Avocado-Mash, Rucola, Tomate, Rührei, Sucuk und Sriracha-Mayo.", "badge": "Handmade", "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Egg Bagel", "price": "8,90", "desc": "Frischkäse, Rucola, Tomate, Rührei, veganes Reibe-Topping und Balsamico.", "tags": ["veggie", "vegan-opt"], "badge": "Handmade", "aufpreis": [["Glutenfrei", "1,50"]]},
+        {"name": "Salmon Bagel", "price": "10,90", "desc": "Frisch belegt mit Frischkäse, Rucola, Gurkensalat, Lachs, Pickled Onions, frischem Dill und Dill-Dattelsenf-Dressing. Auch mit veganem Lachs.", "tags": ["vegan-opt"], "badge": "Handmade", "aufpreis": [["Glutenfrei", "1,50"]]}
       ],
       "notes": ["Alle Bagels gibt es auch glutenfrei (+1,50 €). Kann Spuren von Gluten enthalten.", "Alle veganen Optionen werden mit unserer veganen Creme serviert."],
       "addons": true
