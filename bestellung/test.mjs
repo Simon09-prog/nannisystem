@@ -411,6 +411,50 @@ test('Sirup ist freiwillig, aber höchstens eine Sorte', async () => {
   await s.db.exec("update bestellungen set status = 'abgelehnt' where status = 'neu'");
 });
 
+test('Chef-Passwort vergessen: Link per E-Mail, 30 Minuten, nur einmal', async () => {
+  const vergessen = async () => (await fetch(s.basis + '/api/passwort-vergessen', { method: 'POST' })).json();
+  await s.db.exec("delete from passwort_reset; update einstellungen set chef_email = '' where id = 1");
+  await s.db.query("update einstellungen set chef_hash = sha256(convert_to('altesPasswort1', 'UTF8')) where id = 1");
+  // Ohne hinterlegte E-Mail gibt es keinen Link
+  assert.equal((await vergessen()).fehler, 'keine_email');
+  // E-Mail setzen nur mit Chef-Zugang, und nur eine gültige Adresse
+  assert.equal((await rpc('chef_email_setzen', { p_key: K, p_email: 'chefin@example.org' })).fehler, 'key', 'Theken-Passwort reicht nicht');
+  assert.equal((await rpc('chef_email_setzen', { p_key: 'altesPasswort1', p_email: 'kein-at-zeichen' })).fehler, 'email');
+  assert.equal((await rpc('chef_email_setzen', { p_key: 'altesPasswort1', p_email: ' Chefin@Example.org ' })).ok, true);
+  assert.equal((await rpc('theke_einstellungen', { p_key: 'altesPasswort1' })).chef_email, 'chefin@example.org');
+  // Der Browser kann keinen Code anfordern, nur die Funktion mit dem geheimen Schlüssel
+  assert.equal((await fetch(s.basis + '/rest/v1/rpc/reset_anfordern', { method: 'POST', body: '{}' })).status, 404);
+  // Link anfordern: Antwort zeigt nur die verdeckte Adresse, der Link geht in die "E-Mail"
+  s.mails.length = 0;
+  const a = await vergessen();
+  assert.deepEqual(a, { ok: true, an: 'c•••@example.org' });
+  assert.equal(s.mails.length, 1);
+  assert.equal(s.mails[0].an, 'chefin@example.org');
+  const code = s.mails[0].link.match(/#reset=([0-9a-f]{40})$/)[1];
+  // Falscher Code und zu kurzes Passwort werden abgelehnt
+  assert.equal((await rpc('passwort_zuruecksetzen', { p_code: 'f'.repeat(40), p_neu: 'neuesPasswort1' })).fehler, 'abgelaufen');
+  assert.equal((await rpc('passwort_zuruecksetzen', { p_code: code, p_neu: 'kurz' })).fehler, 'kurz');
+  // Mit dem Code aus der E-Mail klappt es, und eine laufende Chef-Sperre ist danach aufgehoben
+  await s.db.exec("insert into zugriffe (wer, was, fenster, anzahl) values ('x', 'login_chef', date_trunc('minute', now()), 50)");
+  assert.equal((await rpc('passwort_zuruecksetzen', { p_code: code, p_neu: 'neuesPasswort1' })).ok, true);
+  assert.equal((await s.db.query("select count(*)::int n from zugriffe where was = 'login_chef'")).rows[0].n, 0);
+  assert.equal((await rpc('theke_einstellungen', { p_key: 'neuesPasswort1' })).ok, true);
+  assert.equal((await rpc('theke_einstellungen', { p_key: 'altesPasswort1' })).fehler, 'key');
+  // Derselbe Link geht kein zweites Mal
+  assert.equal((await rpc('passwort_zuruecksetzen', { p_code: code, p_neu: 'nochEinPasswort1' })).fehler, 'abgelaufen');
+  // Ein Link, der älter als 30 Minuten ist, gilt nicht mehr
+  s.mails.length = 0;
+  await vergessen();
+  const code2 = s.mails[0].link.match(/#reset=([0-9a-f]{40})$/)[1];
+  await s.db.exec("update passwort_reset set erstellt = now() - interval '31 minutes'");
+  assert.equal((await rpc('passwort_zuruecksetzen', { p_code: code2, p_neu: 'nochEinPasswort1' })).fehler, 'abgelaufen');
+  // Höchstens 3 Links pro Stunde
+  await s.db.exec('delete from passwort_reset');
+  for (let i = 0; i < 3; i++) assert.equal((await vergessen()).ok, true);
+  assert.equal((await vergessen()).fehler, 'zu_oft');
+  await s.db.exec("delete from passwort_reset; delete from zugriffe; update einstellungen set chef_hash = null, chef_email = '' where id = 1");
+});
+
 test('Pausieren und Codes erneuern', async () => {
   await rpc('theke_aktiv', { p_key: K, p_aktiv: false });
   assert.equal((await rpc('tisch_info', { p_code: tischCode })).aktiv, false);

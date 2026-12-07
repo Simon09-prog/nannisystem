@@ -10,8 +10,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://kpgabhgmstwbackbilcu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="theme-color" content="#33261f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%239aae93'/%3E%3Ctext x='32' y='41' font-family='sans-serif' font-size='26' text-anchor='middle' fill='%23fbf7f1'%3EN%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="bestellung/theke.css?v=18">
-<link rel="stylesheet" href="bestellung/verwaltung.css?v=18">
+<link rel="stylesheet" href="bestellung/theke.css?v=19">
+<link rel="stylesheet" href="bestellung/verwaltung.css?v=19">
 </head>
 <body class="verwaltung">
 
@@ -35,6 +35,19 @@
     </form>
     <label class="merken"><input type="checkbox" id="chef-merken" checked><span>Auf diesem Gerät merken (auf dem Theken-Gerät bitte ausschalten)</span></label>
     <p class="band rot rund" id="chef-fehler" role="alert" hidden></p>
+    <p class="vergessen"><button type="button" class="klein-knopf" id="vergessen">Chef-Passwort vergessen?</button></p>
+    <p class="band gelb rund" id="vergessen-text" role="status" hidden></p>
+  </section>
+
+  <section class="feld breit" id="reset-feld" hidden>
+    <header><h2>Neues Chef-Passwort</h2></header>
+    <p class="erklaer">Legt hier euer neues Chef-Passwort fest. Der Link aus der E-Mail gilt 30 Minuten und nur einmal.</p>
+    <form id="reset-form">
+      <input type="password" id="reset-neu" placeholder="Neues Chef-Passwort, mindestens 8 Zeichen" aria-label="Neues Chef-Passwort" minlength="8" maxlength="100" autocomplete="new-password" required>
+      <input type="password" id="reset-wdh" placeholder="Noch einmal zur Kontrolle" aria-label="Neues Chef-Passwort wiederholen" minlength="8" maxlength="100" autocomplete="new-password" required>
+      <button type="submit">Passwort festlegen</button>
+    </form>
+    <p class="band rot rund" id="reset-fehler" role="alert" hidden></p>
   </section>
 
   <section class="feld breit erst" id="chef-erst" hidden>
@@ -123,6 +136,12 @@
       <input type="password" id="chef-neu" placeholder="Neues Chef-Passwort, mindestens 8 Zeichen" aria-label="Neues Chef-Passwort" minlength="8" maxlength="100" autocomplete="new-password" required>
       <button type="submit">Festlegen</button>
     </form>
+    <h3>E-Mail für „Passwort vergessen“</h3>
+    <p class="erklaer">An diese Adresse schicken wir einen Link, wenn jemand beim Anmelden auf „Chef-Passwort vergessen?“ tippt. Leer lassen, wenn ihr das nicht wollt.</p>
+    <form class="zeile" id="email-form">
+      <input type="email" id="chef-email" placeholder="chefin@beispiel.de" aria-label="E-Mail-Adresse für Passwort vergessen" maxlength="200" autocomplete="email">
+      <button type="submit">Speichern</button>
+    </form>
     <h3>Theken-Passwort ändern</h3>
     <form class="zeile" id="theke-setzen">
       <input type="password" id="theke-neu" placeholder="Neues Theken-Passwort, mindestens 8 Zeichen" aria-label="Neues Theken-Passwort" minlength="8" maxlength="100" autocomplete="new-password" required>
@@ -165,7 +184,7 @@
   </form>
 </dialog>
 
-<script src="bestellung/config.js?v=18"></script>
-<script src="bestellung/verwaltung.js?v=18"></script>
+<script src="bestellung/config.js?v=19"></script>
+<script src="bestellung/verwaltung.js?v=19"></script>
 </body>
 </html>

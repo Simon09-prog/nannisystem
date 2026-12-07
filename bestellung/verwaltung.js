@@ -88,6 +88,20 @@
       chefAuf();
     } catch { chefZu('Keine Verbindung. Versucht es gleich noch einmal.'); }
   });
+  // Chef-Passwort vergessen: Link an die hinterlegte E-Mail (verschickt die Cloudflare-Funktion, der Browser sieht keinen Code)
+  $('vergessen').addEventListener('click', async () => {
+    const zeigen = text => { $('vergessen-text').textContent = text; $('vergessen-text').hidden = false; };
+    $('vergessen').disabled = true;
+    try {
+      const r = await (await fetch('/api/passwort-vergessen', { method: 'POST', cache: 'no-store', credentials: 'omit' })).json();
+      zeigen(r.ok ? 'Wir haben einen Link an ' + r.an + ' geschickt. Er gilt 30 Minuten. Schaut auch im Spam-Ordner nach.'
+        : r.fehler === 'keine_email' ? 'Für den Chef-Bereich ist keine E-Mail-Adresse hinterlegt. Meldet euch bitte bei Tapvio: tapvio.service@gmail.com'
+        : r.fehler === 'zu_oft' ? 'Es wurden gerade schon mehrere Links verschickt. Schaut in euer Postfach oder versucht es in einer Stunde noch einmal.'
+        : 'Das hat nicht geklappt. Versucht es gleich noch einmal oder meldet euch bei Tapvio: tapvio.service@gmail.com');
+    } catch { zeigen('Keine Verbindung. Versucht es gleich noch einmal.'); }
+    setTimeout(() => { $('vergessen').disabled = false; }, 10000);
+  });
+
   const abmelden = () => { CHEF = null; merken.schreiben('nanni:chef-key', null); chefZu(); };
   $('chef-abmelden').addEventListener('click', abmelden);
   $('chef-abmelden-oben').addEventListener('click', abmelden);
@@ -250,6 +264,7 @@
     }));
     ruhetage = e.ruhetage; ruhetageZeichnen();
     $('bewertung-url').value = e.bewertung_url;
+    $('chef-email').value = e.chef_email || '';
     // Zugänge: Hinweis, solange Theke und Chef noch denselben Schlüssel nutzen
     $('zugang-stand').textContent = e.chef_gesetzt
       ? 'Theke und Chef-Bereich haben getrennte Schlüssel.'
@@ -284,6 +299,13 @@
     ev.preventDefault();
     const r = await chef('theke_bewertung', { p_url: $('bewertung-url').value.trim() });
     hinweis(r.ok ? 'Bewertungslink gespeichert.' : 'Der Link muss mit https:// beginnen.');
+  });
+
+  $('email-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const r = await chef('chef_email_setzen', { p_email: $('chef-email').value.trim() });
+    hinweis(r.ok ? ($('chef-email').value.trim() ? 'E-Mail gespeichert. Dorthin kommt der Link bei „Passwort vergessen“.' : 'E-Mail entfernt. „Passwort vergessen“ ist aus.')
+      : r.fehler === 'email' ? 'Bitte prüft die E-Mail-Adresse.' : 'Das hat nicht geklappt.');
   });
 
   // ------------------------------------------------------------ Tische
@@ -352,6 +374,32 @@
 
   // ------------------------------------------------------------ Start
   $('felder').hidden = false;
+  // Link aus der E-Mail "Passwort vergessen": nur das Formular für das neue Passwort zeigen
+  const resetCode = (location.hash.match(/^#reset=([0-9a-f]{40})$/) || [])[1];
+  if (resetCode) {
+    [...$('felder').children].forEach(f => { f.hidden = f.id !== 'reset-feld'; });
+    $('reset-form').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const fehler = text => { $('reset-fehler').textContent = text; $('reset-fehler').hidden = false; };
+      const neu = $('reset-neu').value.trim();
+      if (neu.length < 8) return fehler('Das Passwort braucht mindestens 8 Zeichen.');
+      if (neu !== $('reset-wdh').value.trim()) return fehler('Die beiden Eingaben sind nicht gleich.');
+      try {
+        const r = await NANNI.rpc('passwort_zuruecksetzen', { p_code: resetCode, p_neu: neu });
+        if (!r.ok) return fehler(r.fehler === 'abgelaufen' ? 'Dieser Link ist abgelaufen oder wurde schon benutzt. Fordert beim Anmelden einen neuen an.'
+          : r.fehler === 'kurz' ? 'Das Passwort braucht mindestens 8 Zeichen.' : 'Das hat nicht geklappt. Versucht es gleich noch einmal.');
+        // Code aus der Adresse entfernen und mit dem neuen Passwort ganz normal weitermachen
+        history.replaceState(null, '', location.pathname);
+        CHEF = neu; merken.schreiben('nanni:chef-key', null);
+        $('reset-feld').hidden = true;
+        [...$('felder').children].forEach(f => { if (f.id !== 'reset-feld' && f.id !== 'chef-erst' && f.id !== 'chef-tor' && !f.classList.contains('chef')) f.hidden = false; });
+        hinweis('Neues Chef-Passwort festgelegt.');
+        if (KEY || CHEF) artikelLaden();
+        chefAuf();
+      } catch { fehler('Keine Verbindung. Versucht es gleich noch einmal.'); }
+    });
+    return;
+  }
   if (!KEY && !CHEF) {
     // Gerät kennt gar keinen Schlüssel: nur der Chef-Zugang kann hier weiterhelfen
     $('feld-ausverkauft').hidden = true;

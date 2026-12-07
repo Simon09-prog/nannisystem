@@ -81,3 +81,7 @@ dialog.schluessel h2 { margin-bottom: 12px; }
 .merken input { width: 22px; height: 22px; min-height: 0; padding: 0; accent-color: var(--sage-deep); }
 .band.gruen { background: var(--sage-soft); color: var(--sage-deep); display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
 .band.gruen button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--sage-deep); color: #fff; font-weight: 500; }
+
+/* Chef-Passwort vergessen */
+.feld .vergessen { margin: 14px 0 0; }
+#reset-form { display: grid; gap: 10px; max-width: 420px; }

@@ -9,6 +9,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { karteSql } from './karte.mjs';
+import { onRequestPost as passwortVergessen } from '../functions/api/passwort-vergessen.js';
 
 const HIER = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(HIER, '..');
@@ -19,7 +20,10 @@ const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const ERLAUBT = new Set(['tisch_info', 'bestellung_aufgeben', 'bestellung_status', 'zahlen_wuenschen', 'theke_bezahlt', 'kellner_rufen', 'theke_ruf_erledigt', 'bestellung_zurueckziehen', 'theke_serviert', 'schluessel_neu', 'schluessel_setzen', 'karte_stand', 'chef_karte', 'chef_artikel_speichern',
   'chef_artikel_loeschen', 'chef_extra_speichern', 'chef_extra_loeschen', 'theke_artikel', 'theke_ausverkauft',
   'theke_einstellungen', 'theke_zeiten_setzen', 'theke_ruhetag', 'theke_bewertung', 'theke_tag', 'theke_bestellungen', 'theke_status', 'theke_aktiv',
-  'theke_tische', 'theke_tisch_anlegen', 'theke_tisch_loeschen', 'theke_tisch_neuer_code', 'theke_laden_code_neu']);
+  'theke_tische', 'theke_tisch_anlegen', 'theke_tisch_loeschen', 'theke_tisch_neuer_code', 'theke_laden_code_neu',
+  'chef_email_setzen', 'passwort_zuruecksetzen']);
+// Nur mit dem geheimen Schlüssel erreichbar (wie die Rolle service_role bei Supabase)
+const GEHEIM_ERLAUBT = new Set(['reset_anfordern']);
 
 // memory: true = frische Datenbank nur im Arbeitsspeicher (für Tests)
 export async function start({ port = 8787, memory = false } = {}) {
@@ -51,8 +55,13 @@ export async function start({ port = 8787, memory = false } = {}) {
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'`);
   for (const p of procs.rows) sig[p.proname] = p.namen.map((name, i) => ({ name, typ: p.typen[i] }));
 
-  async function rpc(fn, args) {
-    if (!ERLAUBT.has(fn) || !sig[fn]) return { status: 404, body: { message: 'Funktion nicht gefunden' } };
+  // Geheimer Schlüssel des Testservers (bei Supabase: der "sb_secret_…"-Schlüssel)
+  const geheim = 'lokal-' + crypto.randomUUID();
+  // Links aus "Passwort vergessen": statt einer E-Mail hier gesammelt und im Testserver angezeigt
+  const mails = [];
+
+  async function rpc(fn, args, mitGeheimnis = false) {
+    if (!(ERLAUBT.has(fn) || (mitGeheimnis && GEHEIM_ERLAUBT.has(fn))) || !sig[fn]) return { status: 404, body: { message: 'Funktion nicht gefunden' } };
     const teile = [], werte = [];
     for (const [name, wert] of Object.entries(args)) {
       const p = sig[fn].find(x => x.name === name);
@@ -71,6 +80,7 @@ export async function start({ port = 8787, memory = false } = {}) {
     }
   }
 
+  let basis = '';
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const m = url.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/);
@@ -79,9 +89,24 @@ export async function start({ port = 8787, memory = false } = {}) {
       for await (const chunk of req) roh += chunk;
       let args = {};
       try { args = roh ? JSON.parse(roh) : {}; } catch { /* leeres Objekt */ }
-      const out = await rpc(m[1], args);
+      const out = await rpc(m[1], args, req.headers.apikey === geheim);
       res.writeHead(out.status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       return res.end(JSON.stringify(out.body));
+    }
+    // Passwort vergessen: dieselbe Funktion wie bei Cloudflare, nur ohne E-Mail-Versand
+    if (url.pathname === '/api/passwort-vergessen' && req.method === 'POST') {
+      const antwort = await passwortVergessen({
+        request: new Request(basis + url.pathname, { method: 'POST' }),
+        env: { SUPABASE_URL: basis, SUPABASE_SECRET_KEY: geheim, PROTOKOLL: (link, an) => {
+          mails.push({ link, an });
+          console.log(`
+[Passwort vergessen] E-Mail an ${an} würde diesen Link enthalten:
+  ${link}
+`);
+        } }
+      });
+      res.writeHead(antwort.status, Object.fromEntries(antwort.headers));
+      return res.end(await antwort.text());
     }
     // Statische Dateien der Website; lokale Daten und node_modules bleiben gesperrt
     let pfad = normalize(decodeURIComponent(url.pathname)).replace(/^[\\/]+/, '');
@@ -95,8 +120,8 @@ export async function start({ port = 8787, memory = false } = {}) {
     } catch { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Nicht gefunden'); }
   });
   await new Promise(ok => server.listen(port, ok));
-  const basis = 'http://localhost:' + server.address().port;
-  return { basis, thekeKey, db, rpc: async (fn, args = {}) => (await rpc(fn, args)).body,
+  basis = 'http://localhost:' + server.address().port;
+  return { basis, thekeKey, db, mails, rpc: async (fn, args = {}) => (await rpc(fn, args)).body,
     stop: async () => { await new Promise(ok => server.close(ok)); await db.close(); } };
 }
 
