@@ -10,7 +10,7 @@ const K = s.thekeKey;
 const roh = async (fn, args = {}) => (await fetch(`${s.basis}/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) })).json();
 // Die Tests schicken absichtlich viele falsche Schlüssel. Damit dabei nicht die Sperre nach Fehlversuchen zuschlägt,
 // werden die gezählten Fehlversuche vor jedem Aufruf gelöscht. Die Sperre selbst prüft ein eigener Test mit "roh".
-const rpc = async (fn, args = {}) => { await s.db.exec("delete from zugriffe where was = 'login'"); return roh(fn, args); };
+const rpc = async (fn, args = {}) => { await s.db.exec("delete from zugriffe where was like 'login%'"); return roh(fn, args); };
 test.after(() => s.stop());
 // Die Tests laufen zu jeder Uhrzeit; die Öffnungszeiten prüft ein eigener Test weiter unten
 await s.db.exec('update einstellungen set immer_offen = true');
@@ -357,7 +357,7 @@ test('Karte pflegen: Preis, Texte, ausblenden, neuer Artikel, Extras', async () 
 });
 
 test('Sperre nach 10 falschen Passwörtern', async () => {
-  await s.db.exec("delete from zugriffe where was = 'login'; delete from geraete");
+  await s.db.exec("delete from zugriffe where was like 'login%'; delete from geraete");
   const mit = (key, geraet) => key + String.fromCharCode(31) + geraet;
   // Das Theken-Tablet meldet sich einmal richtig an und ist damit ein bekanntes Gerät
   assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'tablet') })).ok, true);
@@ -365,20 +365,41 @@ test('Sperre nach 10 falschen Passwörtern', async () => {
   for (let i = 0; i < 10; i++) assert.equal((await roh('theke_bestellungen', { p_key: mit('falsch' + i, 'fremd') })).fehler, 'key');
   // Jetzt ist gesperrt, selbst mit dem richtigen Passwort von einem unbekannten Gerät
   assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'fremd') })).fehler, 'gesperrt');
-  assert.equal((await roh('theke_einstellungen', { p_key: K })).fehler, 'gesperrt', 'auch ohne Geräte-Kennung');
+  assert.equal((await roh('theke_bestellungen', { p_key: K })).fehler, 'gesperrt', 'auch ohne Geräte-Kennung');
   // Das bekannte Tablet arbeitet ungestört weiter
   assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'tablet') })).ok, true);
   // Schickt das bekannte Tablet ein falsches Passwort, ist es nicht mehr bekannt und ebenfalls gesperrt
   assert.equal((await roh('theke_bestellungen', { p_key: mit('falsch', 'tablet') })).fehler, 'key');
   assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'tablet') })).fehler, 'gesperrt');
   // Nach 15 Minuten geht es wieder
-  await s.db.exec("update zugriffe set fenster = fenster - interval '16 minutes' where was = 'login'");
+  await s.db.exec("update zugriffe set fenster = fenster - interval '16 minutes' where was like 'login%'");
   assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'tablet') })).ok, true);
   // Mit dem Theken-Passwort den Chef-Bereich zu öffnen zählt nicht als Fehlversuch (das passiert bei jedem Öffnen der Einstellungen)
   await s.db.query("update einstellungen set chef_hash = sha256(convert_to('chefchef1', 'UTF8')) where id = 1");
   for (let i = 0; i < 12; i++) assert.equal((await roh('theke_einstellungen', { p_key: mit(K, 'tablet') })).fehler, 'key');
   assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'neuesgeraet') })).ok, true);
-  await s.db.exec("update einstellungen set chef_hash = null where id = 1; delete from zugriffe where was = 'login'");
+  await s.db.exec("update einstellungen set chef_hash = null where id = 1; delete from zugriffe where was like 'login%'");
+});
+
+test('Sperre getrennt: Chef-Fehlversuche sperren nicht die Theke und umgekehrt', async () => {
+  await s.db.exec("delete from zugriffe where was like 'login%'; delete from geraete");
+  const mit = (key, geraet) => key + String.fromCharCode(31) + geraet;
+  await s.db.query("update einstellungen set chef_hash = sha256(convert_to('chefchef1', 'UTF8')) where id = 1");
+  // Das Theken-Tablet ist angemeldet
+  assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'tablet') })).ok, true);
+  // Am Tablet wird 10-mal ein falsches Chef-Passwort eingegeben
+  for (let i = 0; i < 10; i++) assert.equal((await roh('theke_einstellungen', { p_key: mit('falsch' + i, 'tablet') })).fehler, 'key');
+  // Chef-Bereich ist gesperrt, auch mit dem richtigen Chef-Passwort und auch am bekannten Tablet
+  assert.equal((await roh('theke_einstellungen', { p_key: mit('chefchef1', 'tablet') })).fehler, 'gesperrt');
+  // Die Theke läuft weiter, am Tablet und auf einem neuen Gerät
+  assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'tablet') })).ok, true);
+  assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'neuesgeraet') })).ok, true);
+  // Umgekehrt: 10 falsche Theken-Passwörter sperren die Theke, der Chef-Bereich bleibt offen (sobald seine eigene Sperre um ist)
+  await s.db.exec("delete from zugriffe where was like 'login%'; delete from geraete");
+  for (let i = 0; i < 10; i++) assert.equal((await roh('theke_bestellungen', { p_key: mit('falsch' + i, 'fremd') })).fehler, 'key');
+  assert.equal((await roh('theke_bestellungen', { p_key: mit(K, 'fremd') })).fehler, 'gesperrt');
+  assert.equal((await roh('theke_einstellungen', { p_key: mit('chefchef1', 'fremd') })).ok, true);
+  await s.db.exec("update einstellungen set chef_hash = null where id = 1; delete from zugriffe where was like 'login%'; delete from geraete");
 });
 
 test('Pausieren und Codes erneuern', async () => {
