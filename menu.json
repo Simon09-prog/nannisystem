@@ -80,7 +80,7 @@
       "id": "fresh", "name": "Nannis Fresh Bar", "short": "Fresh Bar", "sub": "Frisch gepresste Säfte und Smoothies", "img": "bilder/cheesecake-limo.webp",
       "groups": [
         { "title": "Frisch gepresst", "items": [
-          {"name": "Frisch gepresster Orangensaft", "price": "4,90", "desc": "Frisch gepresst und ohne Zusätze."},
+          {"name": "Frisch gepresster Orangensaft", "price": "6,90", "desc": "Frisch gepresst und ohne Zusätze."},
           {"name": "Beet & Juice", "price": "6,50", "desc": "Frisch gepresster Mix aus Roter Bete, Apfel, Möhre, Ingwer, Zitrone und frischem Orangensaft – fruchtig und leicht würzig."}
         ] },
         { "title": "Smoothies", "items": [
@@ -184,8 +184,7 @@
         { "title": "Fluffy Pancakes", "items": [
           {"name": "Classy Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, cremiger Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie"]},
           {"name": "Bueno Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, Bueno Crumble und Bueno-Sauce.", "tags": ["veggie"]},
-          {"name": "Cherry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit heißen Kirschen, Vanillesoße, Banane und Trauben.", "tags": ["veggie"], "badge": "Neu"},
-          {"name": "Nannis Vegan Banana Bread", "price": "9,90", "desc": "Getoastetes veganes Bananenbrot aus glutenfreien Zutaten mit Soja-Vanillecreme, Banane, Beeren, hausgemachtem Granola und Bio-Ahornsirup.", "tags": ["vegan"]}
+          {"name": "Banana Almond Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Banane, Granola, Mandelmus und Ahornsirup.", "tags": ["veggie"], "badge": "Neu"}
         ] }
       ]
     },
