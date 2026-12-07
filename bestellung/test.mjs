@@ -402,6 +402,15 @@ test('Sperre getrennt: Chef-Fehlversuche sperren nicht die Theke und umgekehrt',
   await s.db.exec("update einstellungen set chef_hash = null where id = 1; delete from zugriffe where was like 'login%'; delete from geraete");
 });
 
+test('Sirup ist freiwillig, aber höchstens eine Sorte', async () => {
+  const b = pos => rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: pos });
+  await s.db.exec("update bestellungen set status = 'abgelehnt' where status = 'neu'");
+  assert.equal((await b([{ name: 'Cappuccino', menge: 1 }])).summe_cent, 390, 'ohne Sirup');
+  assert.equal((await b([{ name: 'Cappuccino', menge: 1, extras: [{ name: 'Sirup: Macadamia' }] }])).summe_cent, 490, 'mit Sirup +1 €');
+  assert.equal((await b([{ name: 'Cappuccino', menge: 1, extras: [{ name: 'Sirup: Vanille' }, { name: 'Sirup: Karamell' }] }])).fehler, 'ungueltig', 'zwei Sorten');
+  await s.db.exec("update bestellungen set status = 'abgelehnt' where status = 'neu'");
+});
+
 test('Pausieren und Codes erneuern', async () => {
   await rpc('theke_aktiv', { p_key: K, p_aktiv: false });
   assert.equal((await rpc('tisch_info', { p_code: tischCode })).aktiv, false);

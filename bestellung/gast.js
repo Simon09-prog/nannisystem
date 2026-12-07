@@ -245,27 +245,32 @@
       const b = blatt(artikel.name, artikel.text);
       let menge = 1;
       // Extras der Form "Gruppe: Wahl" sind eine Auswahl: je Gruppe genau eins, z. B. "Getränk: Cappuccino" im Lunch Deal,
-      // "Milch: Hafermilch" (Kuhmilch ist vorausgewählt) oder "Topping: Bacon" und "Soße: Trüffelcreme" beim Egg Drop
+      // "Milch: Hafermilch" (Kuhmilch ist vorausgewählt) oder "Topping: Bacon" und "Soße: Trüffelcreme" beim Egg Drop.
+      // Sirup ist freiwillig: "Kein Sirup" steht oben und ist vorausgewählt, jede Sorte kostet ihren Aufpreis.
       const GRUPPE = /^([^:]+): (.+)$/;
+      const FREIWILLIG = { Sirup: 'Kein Sirup' };
       const gruppen = new Map();   // Gruppe -> [{ x, feld, wert }]
       for (const x of artikel.extras) {
         const m = x.name.match(GRUPPE);
         if (!m) continue;
-        if (!gruppen.has(m[1])) gruppen.set(m[1], []);
+        if (!gruppen.has(m[1])) {
+          gruppen.set(m[1], []);
+          if (FREIWILLIG[m[1]]) gruppen.get(m[1]).push({ x: null, wert: FREIWILLIG[m[1]], feld: h('input', { type: 'radio', name: 'nb-wahl-' + m[1], checked: true }) });
+        }
         gruppen.get(m[1]).push({ x, wert: m[2], feld: h('input', { type: 'radio', name: 'nb-wahl-' + m[1], checked: m[1] === 'Milch' && m[2] === 'Kuhmilch' }) });
       }
       const wahl = [...gruppen.values()].flat();
       const haken = artikel.extras.filter(x => !GRUPPE.test(x.name)).map(x => ({ x, feld: h('input', { type: 'checkbox' }) }));
-      const gewaehlt = () => [...wahl, ...haken].filter(k => k.feld.checked).map(k => k.x);
+      const gewaehlt = () => [...wahl, ...haken].filter(k => k.feld.checked && k.x).map(k => k.x);
       const preis = x => x.cent ? '+' + euro(x.cent) : 'inklusive';
       // Normaler Preis des Getränks aus der Karte: wird durchgestrichen gezeigt, gezahlt wird 0 €
       const normalPreis = name => +document.querySelector(`.mi[data-n="${CSS.escape(name)}"]`)?.dataset.p || 0;
       for (const [gruppe, optionen] of gruppen) {
-        b.inhalt.append(h('h4', {}, gruppe === 'Milch' ? 'Milch' : gruppe + ' inklusive'), h('ul', { class: 'nb-extras' },
+        b.inhalt.append(h('h4', {}, gruppe === 'Milch' || FREIWILLIG[gruppe] ? gruppe : gruppe + ' inklusive'), h('ul', { class: 'nb-extras' },
           optionen.map(k => {
             const normal = gruppe === 'Getränk' && normalPreis(k.wert);
             return h('li', {}, h('label', {}, k.feld, h('span', {}, k.wert),
-              h('em', {}, normal ? [h('s', { style: 'opacity:.6;margin-right:6px' }, euro(normal)), euro(0)] : gruppe === 'Milch' ? 'ohne Aufpreis' : preis(k.x))));
+              h('em', {}, normal ? [h('s', { style: 'opacity:.6;margin-right:6px' }, euro(normal)), euro(0)] : gruppe === 'Milch' ? 'ohne Aufpreis' : k.x ? preis(k.x) : '')));
           })));
       }
       if (haken.length) {

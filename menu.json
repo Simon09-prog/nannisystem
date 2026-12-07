@@ -18,7 +18,7 @@
         {"name": "Latte Macchiato", "price": "4,50", "milch": true},
         {"name": "Kaffee & Kuchen Deal", "price": "6,00", "desc": "Immer montags von 12 bis 18 Uhr.", "badge": "Montag"}
       ],
-      "extras": [{"title": "Extras", "items": [["Extra Espresso Shot", "1,50"], ["Sahne", "0,80"], ["Flavours", "1,00"]]}],
+      "extras": [{"title": "Extras", "items": [["Extra Espresso Shot", "1,50"], ["Sahne", "0,80"], ["Sirup: Vanille", "1,00"], ["Sirup: Macadamia", "1,00"], ["Sirup: Karamell", "1,00"]]}],
       "notes": ["Alle Kaffees gibt es auch koffeinfrei.", "Milchalternativen ohne Aufpreis: Hafer- und Kokosmilch. Beim Bestellen am Handy wählt ihr die Milch direkt aus."]
     },
     {
@@ -118,7 +118,7 @@
       "items": [
         {"name": "Rührei Genuss", "price": "8,50", "desc": "Cremiges Rührei und geröstetes Sauerteigbrot.", "tags": ["veggie", "vegan-opt"]},
         {"name": "Omelett-Bar", "price": "8,90", "desc": "Frisch zubereitetes Omelett mit Brot – verfeinere dein Omelett mit den Extras unten.", "tags": ["veggie"]},
-        {"name": "Nannis Brunch-Favourite", "price": "14,90", "desc": "Cremiges Rührei auf geröstetem Sauerteigbrot mit Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie"]}
+        {"name": "Nannis Brunch-Favourite", "price": "15,50", "desc": "Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie"]}
       ],
       "extras": [{"title": "Omelett-Extras", "items": [["Tomaten", "0,80"], ["Rote Zwiebeln", "0,80"], ["Rucola", "0,80"], ["Käse", "1,50"], ["Avocado", "2,00"], ["Sucuk", "2,00"], ["Bacon", "2,50"], ["Halloumi", "2,50"], ["Lachs", "2,50"]]}],
       "addons": true
@@ -140,7 +140,6 @@
         {"name": "Nanni Egg Drop", "price": "10,90", "desc": "Goldbraun getoastet mit Topping deiner Wahl, Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Topping: Bacon, Sucuk, Lachs oder Tofu. Sauce: Trüffelcreme oder Sriracha-Mayo.", "tags": ["veggie"], "wahl": {"Topping": ["Bacon", "Sucuk", "Lachs", "Tofu"], "Soße": ["Trüffelcreme", "Sriracha-Mayo"]}},
         {"name": "Halloumi-Honey Drop", "price": "12,90", "desc": "Toskanacreme, Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.", "tags": ["veggie", "scharf"]},
         {"name": "Pastrami New York Style Drop", "price": "13,90", "desc": "Frischkäse, Rucola, Tomaten, Pastrami, Cornichons und Käse-Melt, Dattel-Senf-Dressing und Balsamico."},
-        {"name": "Burrata Italia", "price": "13,90", "desc": "Pesto, Rucola, Tomaten, Burrata, geröstete Pinienkerne, Olivenöl und Balsamico-Drizzle.", "tags": ["veggie"]},
         {"name": "Kleine Süßkartoffel-Pommes + Dip", "price": "3,90", "desc": "Zu deinem Shokupan. Dip: Kräuterquark, Sriracha, vegane Mayo, Trüffelmayo oder Ketchup.", "wahl": {"Dip": ["Kräuterquark", "Sriracha", "Vegane Mayo", "Trüffelmayo", "Ketchup"]}}
       ],
       "addons": true

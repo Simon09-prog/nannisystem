@@ -22,7 +22,9 @@ window.NANNI_EN = {
 
   // ---------------------------------------------------------------- Add-ons und Extras
   'Pochiertes Ei': 'Poached egg', 'Lachs': 'Salmon', 'Veganer Lachs': 'Vegan salmon',
-  'Sahne': 'Whipped cream', 'Flavours': 'Flavoured syrup',
+  'Sahne': 'Whipped cream',
+  'Sirup': 'Syrup', 'Kein Sirup': 'No syrup', 'Sirup: Vanille': 'Syrup: vanilla', 'Sirup: Macadamia': 'Syrup: macadamia', 'Sirup: Karamell': 'Syrup: caramel',
+  'Vanille': 'Vanilla', 'Karamell': 'Caramel',
   'Omelett-Extras': 'Omelette extras', 'Tomaten': 'Tomatoes', 'Rote Zwiebeln': 'Red onions', 'Rucola': 'Rocket', 'Käse': 'Cheese',
   'Waffel-Extras': 'Waffle extras', 'Veganes Vanilleeis': 'Vegan vanilla ice cream', 'Ahornsirup': 'Maple syrup',
 
@@ -90,8 +92,8 @@ window.NANNI_EN = {
   'Frisch zubereitetes Omelett mit Brot und Frischkäsecreme – verfeinere dein Omelett mit den Extras unten.':
     'Freshly made omelette with bread and cream cheese spread – customise it with the extras below.',
   'Nannis Brunch-Favourite': 'Nanni’s Brunch Favourite',
-  'Cremiges Rührei auf geröstetem Sauerteigbrot mit Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.':
-    'Creamy scrambled eggs on toasted sourdough with avocado, tomatoes, pickled onions and pomegranate seeds. Served with two fluffy pancakes with berries, soy vanilla cream and organic maple syrup.',
+  'Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.':
+    'Creamy scrambled eggs on toasted sourdough with cream cheese, wild herbs, avocado, tomatoes, pickled onions and pomegranate seeds. Served with two fluffy pancakes with berries, soy vanilla cream and organic maple syrup.',
   'Açaí kalt, Porridge warm': 'Açaí cold, porridge warm',
   'Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Chiasamen und Kokosflocken – verfeinert mit Dattelsirup.':
     'Creamy açaí, served cold with berries, banana, crunchy granola, chia seeds and coconut flakes – finished with date syrup.',

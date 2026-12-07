@@ -358,12 +358,12 @@ begin
         and x.name in (select j->>'name' from jsonb_array_elements(case when jsonb_typeof(pos->'extras') = 'array' then pos->'extras' else '[]'::jsonb end) j);
     if jsonb_array_length(v_extras) <> v_gewollt then return jsonb_build_object('ok', false, 'fehler', 'artikel'); end if;
     -- Auswahl "Gruppe: Wahl" (z. B. "Milch: Hafermilch", "Topping: Bacon"): höchstens eins je Gruppe.
-    -- Jede Gruppe außer Milch (ohne Wahl = Kuhmilch) und Getränk (Lunch Deal, siehe unten) braucht genau eins.
+    -- Jede Gruppe außer Milch (ohne Wahl = Kuhmilch), Sirup (freiwillig) und Getränk (Lunch Deal, siehe unten) braucht genau eins.
     if exists (select 1 from jsonb_array_elements(v_extras) j where j->>'name' like '%: %'
                group by split_part(j->>'name', ': ', 1) having count(*) > 1)
        or exists (select 1 from extras x
                where (x.kategorie = a.kategorie or x.kategorie = '@' || a.name) and x.name like '%: %'
-                 and split_part(x.name, ': ', 1) not in ('Getränk', 'Milch')
+                 and split_part(x.name, ': ', 1) not in ('Getränk', 'Milch', 'Sirup')
                  and not exists (select 1 from jsonb_array_elements(v_extras) j
                                  where split_part(j->>'name', ': ', 1) = split_part(x.name, ': ', 1))) then
       return jsonb_build_object('ok', false, 'fehler', 'ungueltig');
@@ -912,7 +912,7 @@ insert into artikel (name, kategorie, preis_cent, getraenk, beschreibung) values
   ('Nannis Knusper-Rösti', 'lunchdeal', 1390, false, 'Kartoffelrösti mit Kräuterquark, Spiegelei, Kürbiskernen und Beilagensalat.'),
   ('Rührei Genuss', 'fruehstueck', 850, false, 'Cremiges Rührei und geröstetes Sauerteigbrot.'),
   ('Omelett-Bar', 'fruehstueck', 890, false, 'Frisch zubereitetes Omelett mit Brot – verfeinere dein Omelett mit den Extras unten.'),
-  ('Nannis Brunch-Favourite', 'fruehstueck', 1490, false, 'Cremiges Rührei auf geröstetem Sauerteigbrot mit Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.'),
+  ('Nannis Brunch-Favourite', 'fruehstueck', 1550, false, 'Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.'),
   ('Classic Açaí Bowl', 'bowls', 1290, false, 'Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Chiasamen und Kokosflocken – verfeinert mit Dattelsirup.'),
   ('Lotus Crunch Açaí Bowl', 'bowls', 1390, false, 'Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Soja-Vanillecreme, Chiasamen und Kokosflocken – getoppt mit Lotus Swirl und Lotus Crumble.'),
   ('Apfel Crunch Porridge', 'bowls', 1050, false, 'Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.'),
@@ -920,7 +920,6 @@ insert into artikel (name, kategorie, preis_cent, getraenk, beschreibung) values
   ('Nanni Egg Drop', 'shokupan', 1090, false, 'Goldbraun getoastet mit Topping deiner Wahl, Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Topping: Bacon, Sucuk, Lachs oder Tofu. Sauce: Trüffelcreme oder Sriracha-Mayo.'),
   ('Halloumi-Honey Drop', 'shokupan', 1290, false, 'Toskanacreme, Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.'),
   ('Pastrami New York Style Drop', 'shokupan', 1390, false, 'Frischkäse, Rucola, Tomaten, Pastrami, Cornichons und Käse-Melt, Dattel-Senf-Dressing und Balsamico.'),
-  ('Burrata Italia', 'shokupan', 1390, false, 'Pesto, Rucola, Tomaten, Burrata, geröstete Pinienkerne, Olivenöl und Balsamico-Drizzle.'),
   ('Kleine Süßkartoffel-Pommes + Dip', 'shokupan', 390, false, 'Zu deinem Shokupan. Dip: Kräuterquark, Sriracha, vegane Mayo, Trüffelmayo oder Ketchup.'),
   ('Süßkartoffel-Pancakes mit Halloumi', 'pancakes', 1290, false, 'Belegt mit Rucola, Tomaten, Halloumi, Chiliflocken, Kürbiskernen, Granatapfel-Sirup und Honig.'),
   ('Süßkartoffel-Pancakes mit Tofu & Avocado', 'pancakes', 1290, false, 'Belegt mit Rucola, Tomaten, Tofu, Avocado, Granatapfelkernen und Granatapfel-Sirup.'),
@@ -963,7 +962,9 @@ insert into extras (kategorie, name, preis_cent) values
   ('@Latte Macchiato', 'Milch: Kokosmilch', 0),
   ('kaffee', 'Extra Espresso Shot', 150),
   ('kaffee', 'Sahne', 80),
-  ('kaffee', 'Flavours', 100),
+  ('kaffee', 'Sirup: Vanille', 100),
+  ('kaffee', 'Sirup: Macadamia', 100),
+  ('kaffee', 'Sirup: Karamell', 100),
   ('@Baileys Snow Latte', 'Milch: Kuhmilch', 0),
   ('@Baileys Snow Latte', 'Milch: Hafermilch', 0),
   ('@Baileys Snow Latte', 'Milch: Kokosmilch', 0),

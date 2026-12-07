@@ -358,12 +358,12 @@ begin
         and x.name in (select j->>'name' from jsonb_array_elements(case when jsonb_typeof(pos->'extras') = 'array' then pos->'extras' else '[]'::jsonb end) j);
     if jsonb_array_length(v_extras) <> v_gewollt then return jsonb_build_object('ok', false, 'fehler', 'artikel'); end if;
     -- Auswahl "Gruppe: Wahl" (z. B. "Milch: Hafermilch", "Topping: Bacon"): höchstens eins je Gruppe.
-    -- Jede Gruppe außer Milch (ohne Wahl = Kuhmilch) und Getränk (Lunch Deal, siehe unten) braucht genau eins.
+    -- Jede Gruppe außer Milch (ohne Wahl = Kuhmilch), Sirup (freiwillig) und Getränk (Lunch Deal, siehe unten) braucht genau eins.
     if exists (select 1 from jsonb_array_elements(v_extras) j where j->>'name' like '%: %'
                group by split_part(j->>'name', ': ', 1) having count(*) > 1)
        or exists (select 1 from extras x
                where (x.kategorie = a.kategorie or x.kategorie = '@' || a.name) and x.name like '%: %'
-                 and split_part(x.name, ': ', 1) not in ('Getränk', 'Milch')
+                 and split_part(x.name, ': ', 1) not in ('Getränk', 'Milch', 'Sirup')
                  and not exists (select 1 from jsonb_array_elements(v_extras) j
                                  where split_part(j->>'name', ': ', 1) = split_part(x.name, ': ', 1))) then
       return jsonb_build_object('ok', false, 'fehler', 'ungueltig');
