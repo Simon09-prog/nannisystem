@@ -18,7 +18,7 @@ window.NANNI_EN = {
   'Montag': 'Monday', 'Dienstag': 'Tuesday', 'Mittwoch': 'Wednesday', 'Donnerstag': 'Thursday', 'Freitag': 'Friday', 'Samstag': 'Saturday', 'Sonntag': 'Sunday',
   'Anrufen': 'Call us', 'Reservieren': 'Book a table', 'Impressum': 'Legal notice', 'Datenschutz': 'Privacy',
   'scharf': 'spicy', 'vegan möglich': 'vegan option',
-  'Drinnen': 'Inside', 'Draußen': 'Outside',
+  'Drinnen': 'Inside', 'Draußen': 'Outside', 'Terrasse': 'Terrace', 'Theke': 'Counter', 'Wohnzimmer': 'Living room',
 
   // ---------------------------------------------------------------- Add-ons und Extras
   'Pochiertes Ei': 'Poached egg', 'Lachs': 'Salmon', 'Veganer Lachs': 'Vegan salmon',
@@ -191,7 +191,7 @@ window.NANNI_EN = {
   'An welchem Tisch sitzt ihr?': 'Which table are you at?',
   'Die Nummer steht bei euch am Tisch.': 'You will find the number on your table.',
   'Tragt bitte zuerst eure Tischnummer ein. Sie steht bei euch am Tisch.': 'Please enter your table number first. You will find it on your table.',
-  'Tischnummer': 'Table number', 'Weiter': 'Continue', 'Wo sitzt ihr?': 'Where are you sitting?',
+  'Tischnummer': 'Table number', 'Weiter': 'Continue', 'Wo sitzt ihr?': 'Where are you sitting?', 'Oder tippt euren Tisch an': 'Or tap your table',
   'Tragt bitte eure Tischnummer ein.': 'Please enter your table number.',
   'Diesen Tisch gibt es bei uns nicht. Schaut bitte noch einmal auf die Nummer am Tisch.': 'We don’t have that table. Please check the number on your table again.',
   'Es sind noch keine Tische eingerichtet. Bestellt bitte direkt bei uns.': 'No tables have been set up yet. Please order directly with us.',

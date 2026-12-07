@@ -139,7 +139,9 @@
       } catch { /* kein Speicher: einfach neu fragen */ }
     }
     const ausverkauft = new Set(info.ausverkauft || []);
-    const tischName = t => 'Tisch ' + t.name + (t.bereich ? ' · ' + t.bereich : '');
+    // Tische mit Nummer heißen "Tisch 104", Tische mit Namen (z. B. "Hochtisch 1") stehen für sich
+    const tischWort = name => /^\d/.test(name) ? 'Tisch ' + name : name;
+    const tischName = t => tischWort(t.name) + (t.bereich ? ' · ' + t.bereich : '');
     korb = korb.filter(z => !ausverkauft.has(z.name) && z.name !== KUCHEN_DEAL);   // was inzwischen ausverkauft ist, fliegt aus dem Korb
     const zeilenPreis = z => (z.cent + z.extras.reduce((s, x) => s + x.cent, 0)) * z.menge;
     const korbSumme = () => korb.reduce((s, z) => s + zeilenPreis(z), 0);
@@ -300,7 +302,10 @@
     function tischWaehlen(danach, pflicht) {
       const b = blatt('An welchem Tisch sitzt ihr?', pflicht ? 'Tragt bitte zuerst eure Tischnummer ein. Sie steht bei euch am Tisch.' : 'Die Nummer steht bei euch am Tisch.', true, pflicht);
       if (!info.tische.length) return b.inhalt.append(h('p', {}, 'Es sind noch keine Tische eingerichtet. Bestellt bitte direkt bei uns.'));
-      const nurZahlen = info.tische.every(t => /^\d+$/.test(t.name));
+      // Tische mit Namen statt Nummer bekommen eigene Knöpfe unter dem Feld. So bleibt für alle anderen die Zahlentastatur.
+      const benannt = info.tische.filter(t => !/^\d+$/.test(t.name));
+      const alsKnopf = benannt.length <= 8 ? benannt : [];
+      const nurZahlen = benannt.length === alsKnopf.length && benannt.length < info.tische.length;
       const feld = h('input', { class: 'nb-nummer', type: 'text', inputmode: nurZahlen && 'numeric', maxlength: 20, autocomplete: 'off',
         'aria-label': 'Tischnummer', placeholder: 'Tischnummer', value: tisch ? tisch.name : null });
       const fehler = h('p', { class: 'nb-fehler', role: 'alert', hidden: true });
@@ -318,11 +323,13 @@
         if (!treffer.length) { fehler.textContent = T('Diesen Tisch gibt es bei uns nicht. Schaut bitte noch einmal auf die Nummer am Tisch.'); fehler.hidden = false; return feld.focus(); }
         if (treffer.length === 1) return nehmen(treffer[0]);
         bereiche.append(h('h4', {}, 'Wo sitzt ihr?'), h('div', { class: 'nb-reihe' },
-          treffer.map(t => h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => nehmen(t) }, t.bereich || 'Tisch ' + t.name))));
+          treffer.map(t => h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => nehmen(t) }, t.bereich || tischWort(t.name)))));
       };
       feld.addEventListener('input', () => { bereiche.replaceChildren(); fehler.hidden = true; });
       const form = h('form', { onsubmit: ev => { ev.preventDefault(); pruefen(); } }, feld, fehler, bereiche);
       b.inhalt.append(form);
+      if (alsKnopf.length) b.inhalt.append(h('div', { class: 'nb-bereiche' }, h('h4', {}, 'Oder tippt euren Tisch an'), h('div', { class: 'nb-reihe' },
+        alsKnopf.map(t => h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => nehmen(t) }, tischName(t))))));
       b.fuss.append(h('button', { class: 'nb-knopf mitte', type: 'button', onclick: pruefen }, 'Weiter'));
       feld.focus(); feld.select();
     }
