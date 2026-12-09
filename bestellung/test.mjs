@@ -161,6 +161,32 @@ test('Getränke zuerst servieren, dann das Essen', async () => {
   await rpc('theke_bezahlt', { p_key: K, p_tisch: t2.id });
 });
 
+test('Küche meldet das Essen fertig, die Theke sieht es', async () => {
+  const t2 = (await rpc('theke_tische', { p_key: K })).tische[1];
+  const b = await rpc('bestellung_aufgeben', { p_code: t2.code, p_positionen: [{ name: 'Cappuccino', menge: 1 }, { name: 'Rührei Genuss', menge: 1 }] });
+  const lesen = async () => (await rpc('theke_bestellungen', { p_key: K })).bestellungen.find(x => x.id === b.id);
+  assert.equal((await rpc('kueche_fertig', { p_key: 'falsch', p_id: b.id })).fehler, 'key');
+  // erst wenn die Theke angenommen hat, kann die Küche fertig melden
+  assert.equal((await rpc('kueche_fertig', { p_key: K, p_id: b.id })).ok, false);
+  assert.equal((await lesen()).kueche_fertig_at, null);
+  await rpc('theke_status', { p_key: K, p_id: b.id, p_status: 'angenommen' });
+  assert.equal((await rpc('kueche_fertig', { p_key: K, p_id: b.id })).ok, true);
+  assert.ok((await lesen()).kueche_fertig_at);
+  // "Doch nicht fertig"
+  await rpc('kueche_fertig', { p_key: K, p_id: b.id, p_fertig: false });
+  assert.equal((await lesen()).kueche_fertig_at, null);
+  await rpc('kueche_fertig', { p_key: K, p_id: b.id });
+  // Zurück auf "neu" an der Theke: dann ist auch das Essen wieder offen
+  await rpc('theke_status', { p_key: K, p_id: b.id, p_status: 'neu' });
+  assert.equal((await lesen()).kueche_fertig_at, null);
+  await rpc('theke_status', { p_key: K, p_id: b.id, p_status: 'angenommen' });
+  await rpc('kueche_fertig', { p_key: K, p_id: b.id });
+  await rpc('theke_serviert', { p_key: K, p_ids: [b.id] });
+  const o = await lesen();
+  assert.equal(o.status, 'serviert'); assert.ok(o.kueche_fertig_at);
+  await rpc('theke_bezahlt', { p_key: K, p_tisch: t2.id });
+});
+
 test('Bestellung zurückziehen: nur solange sie nicht angenommen ist', async () => {
   const t2 = (await rpc('theke_tische', { p_key: K })).tische[1];
   const a = await rpc('bestellung_aufgeben', { p_code: t2.code, p_positionen: [{ name: 'Americano', menge: 1 }] });

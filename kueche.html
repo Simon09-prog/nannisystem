@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Küche – NANNI</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Diese Seite darf nur eigene Skripte laden und nur mit der eigenen Datenbank sprechen -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://kpgabhgmstwbackbilcu.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#33261f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%239aae93'/%3E%3Ctext x='32' y='41' font-family='sans-serif' font-size='26' text-anchor='middle' fill='%23fbf7f1'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="bestellung/theke.css?v=20">
+</head>
+<body class="kueche">
+
+<!-- Tor: erst Schlüssel, dann einmal "Starten" tippen (ohne Tipp darf der Browser keinen Ton abspielen) -->
+<div class="tor" id="tor">
+  <form id="tor-form">
+    <h1>NANNI <small>Küche</small></h1>
+    <p id="tor-text">Hier kommt das Essen an, das die Theke angenommen hat.</p>
+    <label id="tor-feld" hidden>Theken-Schlüssel oder Theken-Passwort
+      <input id="tor-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <p class="tor-fehler" id="tor-fehler" role="alert" hidden></p>
+    <button type="submit" id="tor-knopf">Starten</button>
+  </form>
+</div>
+
+<header class="kopf">
+  <h1>NANNI <small>Küche</small></h1>
+  <span class="netz" id="netz"><i></i><span>Verbunden</span></span>
+  <button class="tontest" id="ton-test" type="button">Ton testen</button>
+  <a href="theke.html">Zur Theke</a>
+</header>
+<button class="meldung" id="meldung" type="button" aria-live="assertive" hidden></button>
+<p class="band rot" id="band-netz" hidden>Keine Verbindung. Neues Essen kommt gerade nicht an. Prüft das WLAN.</p>
+
+<main class="kueche-brett">
+  <section class="kochen">
+    <header><h2>Zu kochen</h2><span id="anzahl">0</span></header>
+    <div class="karten" id="kochen"></div>
+  </section>
+  <section class="abgegeben">
+    <header><h2>Fertig gemeldet</h2></header>
+    <div class="karten" id="fertig"></div>
+  </section>
+</main>
+
+<script src="bestellung/config.js?v=18"></script>
+<script src="bestellung/kueche.js?v=1"></script>
+</body>
+</html>

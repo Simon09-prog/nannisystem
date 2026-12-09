@@ -26,6 +26,10 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 [[headers]]
+  for = "/kueche.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
   for = "/verwaltung.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"

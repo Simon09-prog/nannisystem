@@ -104,7 +104,9 @@
   let tischeOffen = null;       // IDs der geöffneten Tische (null = die Datenbank kennt das noch nicht)
   // Ein Tisch gilt als geschlossen, bis die Theke seine erste Bestellung annimmt
   const geschlossen = b => tischeOffen !== null && b.tisch_id != null && !tischeOffen.has(b.tisch_id);
-  const zahlenGesehen = new Set(), rufeGesehen = new Set();
+  const zahlenGesehen = new Set(), rufeGesehen = new Set(), kuecheGesehen = new Set();
+  // Essen, das die Küche fertig gemeldet hat und das noch nicht am Tisch ist
+  const abholen = b => b.status === 'angenommen' && b.kueche_fertig_at && b.positionen.some(p => !p.getraenk && !p.serviert);
   const tischText = t => 'Tisch ' + t.tisch + (t.bereich ? ' ' + t.bereich : '');
   let uhrFehler = 0;            // Unterschied zwischen der Uhr dieses Geräts und der Datenbank
   const gesehen = new Set();    // IDs, für die schon gegongt wurde
@@ -145,6 +147,11 @@
     for (const id of [...rufeGesehen]) if (!rufe.some(r => r.tisch_id === id)) rufeGesehen.delete(id);
     rufe.forEach(r => rufeGesehen.add(r.tisch_id));
     if (rufNeu.length && !ersterAbruf) { gong(); melden('Kellner gerufen', rufNeu.map(tischText).join(', ')); }
+    // Küche meldet: Essen fertig
+    const kueche = bestellungen.filter(abholen);
+    const kuecheNeu = kueche.filter(b => !kuecheGesehen.has(b.id));
+    kuecheGesehen.clear(); kueche.forEach(b => kuecheGesehen.add(b.id));
+    if (kuecheNeu.length && !ersterAbruf) { gong(); melden('Essen fertig', [...new Set(kuecheNeu.map(tischText))].join(', ') + ' · bitte bringen'); }
     ersterAbruf = false;
     zeichnen();
   }
@@ -262,6 +269,7 @@
     const beides = getraenke.length > 0 && essen.length > 0;
     // Erste Bestellung eines geschlossenen Tisches: Die Theke bestätigt, dass dort wirklich jemand sitzt
     const zu = neu && geschlossen(erste);
+    const fertigVonKueche = gruppe.filter(abholen);
     const annehmen = () => {
       if (tischeOffen && erste.tisch_id != null) tischeOffen.add(erste.tisch_id);
       gruppe.forEach(b => statusSetzen(b, 'angenommen'));
@@ -272,12 +280,14 @@
       ? [h('button', { type: 'button', onclick: annehmen }, 'Annehmen'), ablehnKnopf(gruppe)]
       : [h('button', { type: 'button', onclick: () => servieren(gruppe) }, offen.length < alle.length ? 'Rest serviert' : 'Alles serviert'),
          h('button', { type: 'button', class: 'zweit', onclick: () => gruppe.forEach(b => statusSetzen(b, 'neu')) }, 'Zurück')];
-    return h('article', { class: 'karte' + (neu && m >= 3 ? ' spaet' : '') + (zu ? ' neuer-tisch' : ''), 'data-stand': erste.status },
+    return h('article', { class: 'karte' + (neu && m >= 3 ? ' spaet' : '') + (zu ? ' neuer-tisch' : '') + (fertigVonKueche.length ? ' abholen' : ''), 'data-stand': erste.status },
       h('div', { class: 'karte-kopf' },
         h('b', {}, 'Tisch ' + erste.tisch),
         h('span', { class: 'ort' }, erste.bereich && h('span', { class: /drau/i.test(erste.bereich) && 'aussen' }, erste.bereich)),
         h('time', {}, m < 1 ? 'gerade eben' : 'vor ' + m + ' Min')),
       zu && h('p', { class: 'frage' }, h('b', {}, 'Neuer Tisch.'), ' Sitzt dort jemand?'),
+      fertigVonKueche.length > 0 && h('p', { class: 'abholen-hinweis' }, 'Essen ist fertig, bitte bringen'
+        + (fertigVonKueche.length < gruppe.length ? ' (Nr. ' + fertigVonKueche.map(b => b.nr).join(', ') + ')' : '')),
       beides
         ? [h('h3', { class: 'art' }, 'Getränke'), h('ul', { class: 'posten' }, getraenke.map(posten)),
            h('h3', { class: 'art' }, 'Essen'), h('ul', { class: 'posten' }, essen.map(posten))]

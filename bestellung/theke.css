@@ -146,3 +146,28 @@ h1, h2, p { margin: 0; }
 .karte .frage { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--amber); color: #2b1e05; }
 .karte.neuer-tisch .knoepfe button.zweit { flex: 1 1 auto; }
 .karte.neuer-tisch .knoepfe button { flex: 1 1 100%; }
+
+/* Küche: eigenes iPad, nur das Essen. Links groß "Zu kochen", rechts schmal "Fertig gemeldet". */
+.kueche-brett { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 300px; gap: 16px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); }
+.kueche-brett > section { min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 22px; background: rgba(255, 250, 243, .55); overflow: hidden; }
+.kueche-brett > section > header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px; }
+.kueche-brett h2 { font: 600 .78rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.kueche-brett header span { padding: 4px 9px; border-radius: 999px; background: var(--line); font: 600 .85rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+.kochen.voll header span { background: var(--amber); color: #fff; }
+.kochen .karten { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.kochen .karte { border: 2px solid var(--amber); box-shadow: 0 12px 26px -18px rgba(51, 38, 31, .55); }
+.kochen .karte.spaet { border-color: var(--rose); }
+.kochen .posten li { font-size: 1.2rem; }
+.kochen .knoepfe button { min-height: 60px; font-size: 1.15rem; }
+.abgegeben .karte { padding: 11px 14px; opacity: .8; }
+.abgegeben .karte-kopf b { font-size: 1.2rem; }
+.abgegeben .posten li { padding: 3px 0; border: 0; font-size: .92rem; }
+.abgegeben .knoepfe button { min-height: 44px; font-size: .9rem; }
+@media (max-width: 900px) {
+  .kueche-brett { grid-template-columns: 1fr; }
+  .kueche-brett > section, .kueche-brett .karten { overflow: visible; }
+}
+
+/* Theke: die Küche hat das Essen fertig gemeldet */
+.karte.abholen { border: 2px solid var(--sage-deep); }
+.karte .abholen-hinweis { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--sage-deep); color: #fff; font-weight: 600; }

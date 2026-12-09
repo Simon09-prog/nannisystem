@@ -16,6 +16,12 @@
 /verwaltung.html
   X-Robots-Tag: noindex, nofollow
 
+/kueche.html
+  X-Robots-Tag: noindex, nofollow
+
+/kueche
+  X-Robots-Tag: noindex, nofollow
+
 /bald.html
   X-Robots-Tag: noindex, nofollow
 

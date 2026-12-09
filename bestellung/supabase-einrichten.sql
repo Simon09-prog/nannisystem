@@ -59,6 +59,8 @@ create index if not exists bestellungen_zeit on bestellungen (created_at);
 -- Spätere Erweiterung "Bezahlen" (bei einer schon bestehenden Datenbank werden die Spalten ergänzt)
 alter table bestellungen add column if not exists bezahlt_at timestamptz;   -- gesetzt, sobald der Tisch abgerechnet ist
 alter table tische       add column if not exists zahlen_at  timestamptz;   -- Gast hat "Wir möchten zahlen" getippt
+-- Spätere Erweiterung "Küche": Die Küche meldet am eigenen iPad, dass das Essen einer Bestellung fertig ist
+alter table bestellungen add column if not exists kueche_fertig_at timestamptz;
 
 -- Spätere Erweiterung "Öffnungszeiten": bestellt werden kann nur, wenn das Café geöffnet hat.
 alter table einstellungen add column if not exists immer_offen boolean not null default false;   -- true = Zeiten nicht prüfen (zum Testen)
@@ -475,7 +477,7 @@ begin
     'rufe', coalesce((select jsonb_agg(jsonb_build_object('tisch_id', id, 'tisch', name, 'bereich', bereich, 'seit', ruf_at) order by ruf_at) from tische where ruf_at >= v_heute), '[]'::jsonb),
     'bestellungen', coalesce(
     (select jsonb_agg(jsonb_build_object('id', id, 'nr', nr, 'tisch_id', tisch_id, 'tisch', tisch, 'bereich', bereich, 'status', status,
-        'summe_cent', summe_cent, 'positionen', positionen, 'created_at', created_at, 'updated_at', updated_at, 'bezahlt_at', bezahlt_at) order by created_at)
+        'summe_cent', summe_cent, 'positionen', positionen, 'created_at', created_at, 'updated_at', updated_at, 'bezahlt_at', bezahlt_at, 'kueche_fertig_at', kueche_fertig_at) order by created_at)
       from bestellungen
       where created_at >= v_heute),
     '[]'::jsonb));
@@ -487,7 +489,9 @@ begin
   if not _theke_ok(p_key) then return jsonb_build_object('ok', false, 'fehler', _fehler()); end if;
   if p_status not in ('neu', 'angenommen', 'serviert', 'abgelehnt') then return jsonb_build_object('ok', false, 'fehler', 'status'); end if;
   -- Geht eine Bestellung zurück auf "neu" oder "in Arbeit", gilt auch nichts mehr als schon serviert
+  -- Zurück auf "neu": dann ist auch das Essen noch nicht fertig
   update bestellungen set status = p_status, updated_at = now(),
+      kueche_fertig_at = case when p_status = 'neu' then null else kueche_fertig_at end,
       positionen = case when p_status in ('neu', 'angenommen')
         then (select jsonb_agg(p - 'serviert' order by o) from jsonb_array_elements(positionen) with ordinality x(p, o))
         else positionen end
@@ -568,6 +572,17 @@ begin
   end loop;
   perform _aufraeumen();
   return jsonb_build_object('ok', true);
+end $$;
+
+-- Küche: Essen einer angenommenen Bestellung ist fertig (oder doch noch nicht, p_fertig = false).
+-- Die Theke sieht das sofort und bringt das Essen an den Tisch.
+create or replace function kueche_fertig(p_key text, p_id uuid, p_fertig boolean default true) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not _theke_ok(p_key) then return jsonb_build_object('ok', false, 'fehler', _fehler()); end if;
+  update bestellungen set kueche_fertig_at = case when coalesce(p_fertig, true) then coalesce(kueche_fertig_at, now()) end
+    where id = p_id and status = 'angenommen';
+  return jsonb_build_object('ok', found);
 end $$;
 
 create or replace function theke_ruf_erledigt(p_key text, p_tisch bigint) returns jsonb
@@ -901,7 +916,7 @@ begin
     revoke execute on all functions in schema public from anon, authenticated;
     grant execute on function
       tisch_info(text), bestellung_aufgeben(text, jsonb, bigint), bestellung_status(uuid[]), bestellung_zurueckziehen(uuid), zahlen_wuenschen(text, bigint), kellner_rufen(text, bigint),
-      theke_bestellungen(text), theke_status(text, uuid, text), theke_bezahlt(text, bigint, jsonb), theke_serviert(text, uuid[], boolean), theke_ruf_erledigt(text, bigint), theke_aktiv(text, boolean),
+      theke_bestellungen(text), theke_status(text, uuid, text), theke_bezahlt(text, bigint, jsonb), theke_serviert(text, uuid[], boolean), kueche_fertig(text, uuid, boolean), theke_ruf_erledigt(text, bigint), theke_aktiv(text, boolean),
       theke_artikel(text), theke_ausverkauft(text, text, boolean), theke_einstellungen(text), theke_zeiten_setzen(text, jsonb),
       theke_ruhetag(text, date, boolean), theke_bewertung(text, text), theke_tag(text), schluessel_neu(text, text), schluessel_setzen(text, text, text), karte_stand(), chef_karte(text), chef_artikel_speichern(text, text, jsonb),
       chef_artikel_loeschen(text, text), chef_extra_speichern(text, text, text, int), chef_extra_loeschen(text, text, text),
