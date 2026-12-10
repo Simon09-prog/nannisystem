@@ -143,6 +143,8 @@ window.NANNI_EN = {
   'Auf Wunsch glutenfreie Topping-Variante: Crunchy Mandel-Nuss-Topping. Kann Spuren von Gluten enthalten.':
     'Gluten-free topping on request: crunchy almond nut topping. May contain traces of gluten.',
   'Frisch belegt. Knusprig. Nanni.': 'Freshly filled. Crisp. Nanni.',
+  'Unser hausgemachtes veganes Rührei auf Kichererbsenbasis, verfeinert mit ausgewählten Gewürzen – nach eigener Rezeptur.':
+    'Our homemade vegan scramble, made from chickpeas and refined with selected spices – to our own recipe.',
   'Unsere Signature Bagels werden exklusiv für uns von einem Bäckermeister nach unseren Vorstellungen gebacken. Goldbraun, mit aromatischen Kürbiskernen und einer ganz individuellen Form. Bei uns frisch und mit viel Liebe für euch belegt.':
     'Our signature bagels are baked exclusively for us by a master baker to our own recipe. Golden brown, with aromatic pumpkin seeds and a shape all their own. Freshly filled with lots of love, right here.',
   'Frischkäse, Rucola, Tomaten, Avocado, pochiertes Ei und Sweet-Cream-Senf-Drizzle.': 'Cream cheese, rocket, tomatoes, avocado, poached egg and sweet cream mustard drizzle.',
