@@ -150,8 +150,8 @@ window.NANNI_EN = {
     'Toasted sourdough, cream cheese, truffle scrambled eggs, homemade creamy mushroom sauce, real shaved truffle, parmesan, wild herbs and pickled onions.',
   'Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.':
     'Toasted sourdough, homemade avocado mash, two poached eggs, wild herbs, a variety of tomatoes and pickled onions. Also available with scrambled eggs or our homemade vegan scramble.',
-  'Geröstetes Sauerteigbrot, hausgemachtes veganes Tofu-Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.':
-    'Toasted sourdough, homemade vegan tofu scramble, homemade avocado mash, wild herbs, a variety of tomatoes and pickled onions.',
+  'Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.':
+    'Toasted sourdough, homemade vegan scramble, homemade avocado mash, wild herbs, a variety of tomatoes and pickled onions.',
   'Ei': 'Egg', 'Pochierte Eier': 'Poached eggs', 'Rührei': 'Scrambled eggs', 'Veganes Rührei': 'Vegan scramble',
   'Von Espresso bis Matcha, von der üppig belegten Sauerteigstulle bis zur veganen Waffel. Einfach eine Kategorie antippen.':
     'From espresso to matcha, from generously topped sourdough toasts to vegan waffles. Just tap a category.',
@@ -396,7 +396,9 @@ window.NANNI_EN = {
   'Milchalternativen ohne Aufpreis: Hafer- und Kokosmilch. Beim Bestellen am Handy wählt ihr die Milch direkt aus.': 'Milk alternatives at no extra charge: oat and coconut milk. When ordering by phone, you choose your milk right away.',
   'Dip inklusive': 'Dip included',
   'Bitte Dip wählen': 'Please choose a dip',
-  'Glutenfrei': 'Gluten-free', 'Sriracha': 'Sriracha', 'Kräuterquark': 'Herb quark', 'Trüffelmayo': 'Truffle mayo',
+  'Glutenfrei': 'Gluten-free', 'Vegan & glutenfrei': 'Vegan & gluten-free',
+  'Alle Fluffy Pancakes gibt es alternativ vegan & glutenfrei (+1,00 €). Beim Bestellen am Handy einfach ankreuzen.': 'All fluffy pancakes are also available vegan & gluten-free (+€1.00). Just tick the box when ordering on your phone.',
+  'Sriracha': 'Sriracha', 'Kräuterquark': 'Herb quark', 'Trüffelmayo': 'Truffle mayo',
   'Vegane Mayo': 'Vegan mayo',
   'Ketchup': 'Ketchup'
 };

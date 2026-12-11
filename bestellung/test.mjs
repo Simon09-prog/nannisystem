@@ -586,6 +586,7 @@ test('Kaffee & Kuchen Deal: nur montags 12–18 Uhr bestellbar, sonst nur sichtb
 });
 
 test('Stullen: Avocado Garden mit genau einer Ei-Wahl, Trüffelstulle 15,50 €', async () => {
+  await s.db.exec("delete from zugriffe where was = 'bestellen'");   // die Tests bestellen sehr oft; die Bremse prüft ein eigener Test
   const tischCode = (await rpc('theke_tische', { p_key: K })).tische.at(-1).code;
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
   const bestellen = (name, extras) => rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name, menge: 1, extras: extras.map(name => ({ name })) }] });
@@ -596,6 +597,10 @@ test('Stullen: Avocado Garden mit genau einer Ei-Wahl, Trüffelstulle 15,50 €'
   assert.equal((await bestellen('Truffle Mushroom Scramble', [])).summe_cent, 1550);
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
   assert.equal((await bestellen('Vegan Scramble Garden', [])).summe_cent, 1390);
+  // Süße Pancakes: vegan & glutenfrei für 1,00 € mehr, nur dort
+  assert.equal((await bestellen('Classy Berry Pancakes', ['Vegan & glutenfrei'])).summe_cent, 1190 + 100);
+  assert.equal((await bestellen('Süßkartoffel-Pancakes Apple Lotus', ['Vegan & glutenfrei'])).fehler, 'artikel');
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
   // Gestrichen: Rührei Genuss und die Bagels außer Lachs, Tofu und Sucuk
   for (const weg of ['Rührei Genuss', 'Egg Bagel', 'Avocado & Poached Egg']) assert.equal((await bestellen(weg, [])).fehler, 'artikel');
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");

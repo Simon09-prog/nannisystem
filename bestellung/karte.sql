@@ -51,7 +51,7 @@ insert into artikel (name, kategorie, preis_cent, getraenk, beschreibung) values
   ('Zurück zu den Quellen, sprudelnd 0,33 l', 'soft', 350, true, ''),
   ('Truffle Mushroom Scramble', 'stullen', 1550, false, 'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, Parmesan, Wildkräuter und Pickled Onions.'),
   ('Avocado Garden', 'stullen', 1390, false, 'Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.'),
-  ('Vegan Scramble Garden', 'stullen', 1390, false, 'Geröstetes Sauerteigbrot, hausgemachtes veganes Tofu-Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.'),
+  ('Vegan Scramble Garden', 'stullen', 1390, false, 'Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.'),
   ('Apfel-Brie-Grilltoast', 'lunchdeal', 1390, false, 'Knusprig getoastet, gefüllt mit Apfel, Brie und Feigensenf. Dazu Preiselbeersoße, eine kleine Portion Pommes und Salat mit Granatapfelkernen und Walnüssen, abgerundet mit Apfel-Senf-Vinaigrette.'),
   ('Winterburger Goat', 'lunchdeal', 1490, false, 'Brioche Bun mit Preiselbeersoße und Honig-Senf-Sauce, belegt mit Baby-Leaf-Mix, karamellisiertem Ziegenkäse, Apfel und Avocado. Dazu Pommes mit Kräuterquark.'),
   ('Vegane Schupfnudelpfanne', 'lunchdeal', 1290, false, 'Gebratene Kartoffel-Schupfnudeln mit Champignons in cremiger pflanzlicher Rahmsauce.'),
@@ -241,6 +241,9 @@ insert into extras (kategorie, name, preis_cent) values
   ('@Süßkartoffel-Pommes mit Dip', 'Dip: Vegane Mayo', 0),
   ('@Süßkartoffel-Pommes mit Dip', 'Dip: Trüffelmayo', 0),
   ('@Süßkartoffel-Pommes mit Dip', 'Dip: Ketchup', 0),
+  ('@Classy Berry Pancakes', 'Vegan & glutenfrei', 100),
+  ('@Bueno Berry Pancakes', 'Vegan & glutenfrei', 100),
+  ('@Banana Almond Pancakes', 'Vegan & glutenfrei', 100),
   ('waffeln', 'Veganes Vanilleeis', 120),
   ('waffeln', 'Sahne', 80),
   ('waffeln', 'Ahornsirup', 100)

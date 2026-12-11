@@ -112,7 +112,7 @@
       "items": [
         {"name": "Truffle Mushroom Scramble", "price": "15,50", "desc": "Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, Parmesan, Wildkräuter und Pickled Onions.", "tags": ["veggie"], "badge": "Nanni’s Signature"},
         {"name": "Avocado Garden", "price": "13,90", "desc": "Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.", "tags": ["veggie", "vegan-opt"], "wahl": {"Ei": ["Pochierte Eier", "Rührei", "Veganes Rührei"]}},
-        {"name": "Vegan Scramble Garden", "price": "13,90", "desc": "Geröstetes Sauerteigbrot, hausgemachtes veganes Tofu-Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.", "tags": ["vegan"]}
+        {"name": "Vegan Scramble Garden", "price": "13,90", "desc": "Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.", "tags": ["vegan"]}
       ]
     },
     {
@@ -191,11 +191,12 @@
           {"name": "Classic French Toast", "price": "12,50", "desc": "Goldbraun gebraten, serviert mit hausgemachter Vanille-Mascarpone-Creme, Beerenkompott, frischen Beeren, karamellisierter Banane, Bio-Ahornsirup und Brownie-Crumble.", "tags": ["veggie"]}
         ] },
         { "title": "Fluffy Pancakes", "items": [
-          {"name": "Classy Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, cremiger Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie"]},
-          {"name": "Bueno Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, Bueno Crumble und Bueno-Sauce.", "tags": ["veggie"]},
-          {"name": "Banana Almond Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Banane, Granola, Mandelmus und Ahornsirup.", "tags": ["veggie"], "badge": "Neu"}
+          {"name": "Classy Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, cremiger Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie", "vegan-opt"], "aufpreis": [["Vegan & glutenfrei", "1,00"]]},
+          {"name": "Bueno Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, Bueno Crumble und Bueno-Sauce.", "tags": ["veggie", "vegan-opt"], "aufpreis": [["Vegan & glutenfrei", "1,00"]]},
+          {"name": "Banana Almond Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Banane, Granola, Mandelmus und Ahornsirup.", "tags": ["veggie", "vegan-opt"], "badge": "Neu", "aufpreis": [["Vegan & glutenfrei", "1,00"]]}
         ] }
-      ]
+      ],
+      "notes": ["Alle Fluffy Pancakes gibt es alternativ vegan & glutenfrei (+1,00 €). Beim Bestellen am Handy einfach ankreuzen."]
     },
     {
       "id": "waffeln", "name": "Nannis Waffel Specials", "short": "Waffeln", "sub": "Hausgemacht und vegan · immer ab 12 Uhr", "img": "bilder/waffel-kirsch.webp",
