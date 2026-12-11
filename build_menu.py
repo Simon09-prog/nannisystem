@@ -92,8 +92,17 @@ def extra_html(n, p):
     return f'<li data-n="{e(n)}" data-p="{cents(p)}">{e(n)} <span>{"inklusive" if cents(p) == 0 else "+" + p + "&nbsp;€"}</span></li>'
 
 
+def fotos_html(c):
+    """Große Fotos oben in der Kategorie (z. B. die Stullen), je mit Namen des Gerichts."""
+    if not c.get("fotos"):
+        return ""
+    return ('<div class="cat-fotos">' + "".join(
+        f'<figure><img src="{f["src"]}" alt="{e(f["titel"] + ": " + f["alt"])}" loading="lazy" width="819" height="1400">'
+        f'<figcaption>{e(f["titel"])}</figcaption></figure>' for f in c["fotos"]) + '</div>')
+
+
 def body_html(c):
-    out = ""
+    out = fotos_html(c)
     if c.get("callout"):
         out += (f'<div class="callout"><b>{e(c["callout"]["title"])}</b><p>{e(c["callout"]["text"])}</p></div>')
     for title, items in groups(c):
@@ -113,11 +122,13 @@ def body_html(c):
 
 # ---------- 1) Akkordeon fuer index.html ----------
 acc = []
+# Auf der Startseite ist eine Kategorie aufgeklappt: die mit "offen": true, sonst die erste
+OFFEN = next((c["id"] for c in cats if c.get("offen")), cats[0]["id"])
 for i, c in enumerate(cats):
     low = min(price_num(it["price"]) for it in all_items(c))
     low_s = f"{low:.2f}".replace(".", ",")
     acc.append(
-        f'<details class="cat{theme(c)}" name="karte" id="k-{c["id"]}"{" open" if i == 0 else ""}>'
+        f'<details class="cat{theme(c)}" name="karte" id="k-{c["id"]}"{" open" if c["id"] == OFFEN else ""}>'
         f'<summary>{thumb(c, 56)}<span class="cat-title"><b>{e(c["name"])}</b><small>{e(c["sub"])}</small></span>'
         f'<span class="cat-meta">ab {low_s}&nbsp;€</span><span class="cat-plus" aria-hidden="true"></span></summary>'
         f'<div class="cat-body">{body_html(c)}</div></details>'

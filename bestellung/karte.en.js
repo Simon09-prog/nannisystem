@@ -92,13 +92,13 @@ window.NANNI_EN = {
   'Frisch zubereitetes Omelett mit Brot und Frischkäsecreme – verfeinere dein Omelett mit den Extras unten.':
     'Freshly made omelette with bread and cream cheese spread – customise it with the extras below.',
   'Nannis Brunch-Favourite': 'Nanni’s Brunch Favourite',
-  'Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup.':
-    'Creamy scrambled eggs on toasted sourdough with cream cheese, wild herbs, avocado, tomatoes, pickled onions and pomegranate seeds. Served with two fluffy pancakes with berries, soy vanilla cream and organic maple syrup.',
+  'Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup. Auch vegan erhältlich.':
+    'Creamy scrambled eggs on toasted sourdough with cream cheese, wild herbs, avocado, tomatoes, pickled onions and pomegranate seeds. Served with two fluffy pancakes with berries, soy vanilla cream and organic maple syrup. Also available vegan.',
   'Açaí kalt, Porridge warm': 'Açaí cold, porridge warm',
-  'Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Chiasamen und Kokosflocken – verfeinert mit Dattelsirup.':
-    'Creamy açaí, served cold with berries, banana, crunchy granola, chia seeds and coconut flakes – finished with date syrup.',
-  'Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Soja-Vanillecreme, Chiasamen und Kokosflocken – getoppt mit Lotus Swirl und Lotus Crumble.':
-    'Creamy açaí, served cold with berries, banana, crunchy granola, soy vanilla cream, chia seeds and coconut flakes – topped with Lotus swirl and Lotus crumble.',
+  'Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, hausgemachtem Kokos-Chia-Pudding und Kokosflocken – verfeinert mit Dattelsirup.':
+    'Creamy açaí, served cold with berries, banana, crunchy granola, homemade coconut chia pudding and coconut flakes – finished with date syrup.',
+  'Cremige Açaí, kalt serviert mit Beeren, Banane, Crunchy Granola, Soja-Vanillecreme, hausgemachtem Kokos-Chia-Pudding und Kokosflocken – getoppt mit Lotus Swirl und Lotus Crumble.':
+    'Creamy açaí, served cold with berries, banana, crunchy granola, soy vanilla cream, homemade coconut chia pudding and coconut flakes – topped with Lotus swirl and Lotus crumble.',
   'Apfel Crunch Porridge': 'Apple Crunch Porridge',
   'Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.':
     'Warm, creamy porridge with apple compote and apple pieces, granola, ground hazelnuts, coconut flakes and cinnamon – finished with a touch of Lotus swirl.',
@@ -143,6 +143,18 @@ window.NANNI_EN = {
   'Auf Wunsch glutenfreie Topping-Variante: Crunchy Mandel-Nuss-Topping. Kann Spuren von Gluten enthalten.':
     'Gluten-free topping on request: crunchy almond nut topping. May contain traces of gluten.',
   'Frisch belegt. Knusprig. Nanni.': 'Freshly filled. Crisp. Nanni.',
+  // Loaded Sourdough Stullen
+  'Stullen': 'Sourdough toasts',
+  'Groß, üppig belegt, auf geröstetem Sauerteig': 'Big, generously topped, on toasted sourdough',
+  'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, Parmesan, Wildkräuter und Pickled Onions.':
+    'Toasted sourdough, cream cheese, truffle scrambled eggs, homemade creamy mushroom sauce, real shaved truffle, parmesan, wild herbs and pickled onions.',
+  'Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.':
+    'Toasted sourdough, homemade avocado mash, two poached eggs, wild herbs, a variety of tomatoes and pickled onions. Also available with scrambled eggs or our homemade vegan scramble.',
+  'Geröstetes Sauerteigbrot, hausgemachtes veganes Tofu-Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.':
+    'Toasted sourdough, homemade vegan tofu scramble, homemade avocado mash, wild herbs, a variety of tomatoes and pickled onions.',
+  'Ei': 'Egg', 'Pochierte Eier': 'Poached eggs', 'Rührei': 'Scrambled eggs', 'Veganes Rührei': 'Vegan scramble',
+  'Von Espresso bis Matcha, von der üppig belegten Sauerteigstulle bis zur veganen Waffel. Einfach eine Kategorie antippen.':
+    'From espresso to matcha, from generously topped sourdough toasts to vegan waffles. Just tap a category.',
   'Unser hausgemachtes veganes Rührei auf Kichererbsenbasis, verfeinert mit ausgewählten Gewürzen – nach eigener Rezeptur.':
     'Our homemade vegan scramble, made from chickpeas and refined with selected spices – to our own recipe.',
   'Unsere Signature Bagels werden exklusiv für uns von einem Bäckermeister nach unseren Vorstellungen gebacken. Goldbraun, mit aromatischen Kürbiskernen und einer ganz individuellen Form. Bei uns frisch und mit viel Liebe für euch belegt.':
@@ -363,7 +375,7 @@ window.NANNI_EN = {
   'Schuss Baileys (4 cl)': 'Shot of Baileys (4 cl)',
   'Winter Glühwein, Baileys Snow Latte und Hot Chocolate mit Rum enthalten Alkohol. Glühwein gibt es ab 16, Getränke mit Rum oder Baileys ab 18 Jahren.': 'Winter mulled wine, Baileys Snow Latte and Hot Chocolate with rum contain alcohol. Mulled wine from age 16, drinks with rum or Baileys from age 18.',
   'Glühwein, Baileys Snow Latte, Lebkuchen Latte und mehr': 'Mulled wine, Baileys Snow Latte, Gingerbread Latte and more',
-  'Warmes, cremiges Porridge mit heißen Kirschen, Chiasamen, Erdnussmus, Banane, Trauben und Granola.': 'Warm, creamy porridge with hot cherries, chia seeds, peanut butter, banana, grapes and granola.',
+  'Warmes, cremiges Porridge mit heißen Kirschen, hausgemachtem Kokos-Chia-Pudding, Erdnussmus, Banane, Trauben und Granola.': 'Warm, creamy porridge with hot cherries, homemade coconut chia pudding, peanut butter, banana, grapes and granola.',
   'Neu': 'New',
   'Milch': 'Milk',
   'ohne Aufpreis': 'no extra charge',

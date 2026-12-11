@@ -143,13 +143,13 @@ test('Getrennt zahlen: erst ein Teil, dann der Rest', async () => {
 
 test('Getränke zuerst servieren, dann das Essen', async () => {
   const t2 = (await rpc('theke_tische', { p_key: K })).tische[1];
-  const b = await rpc('bestellung_aufgeben', { p_code: t2.code, p_positionen: [{ name: 'Cappuccino', menge: 1 }, { name: 'Rührei Genuss', menge: 1 }] });
+  const b = await rpc('bestellung_aufgeben', { p_code: t2.code, p_positionen: [{ name: 'Cappuccino', menge: 1 }, { name: 'Omelett-Bar', menge: 1 }] });
   const lesen = async () => (await rpc('theke_bestellungen', { p_key: K })).bestellungen.find(x => x.id === b.id);
   assert.equal((await rpc('theke_serviert', { p_key: 'falsch', p_ids: [b.id] })).fehler, 'key');
   assert.equal((await rpc('theke_serviert', { p_key: K, p_ids: [b.id], p_nur_getraenke: true })).ok, true);
   let o = await lesen();
   assert.equal(o.status, 'angenommen');
-  assert.deepEqual(o.positionen.map(p => [p.name, !!p.serviert]), [['Cappuccino', true], ['Rührei Genuss', false]]);
+  assert.deepEqual(o.positionen.map(p => [p.name, !!p.serviert]), [['Cappuccino', true], ['Omelett-Bar', false]]);
   // zurück auf "in Arbeit" setzt die Häkchen zurück
   await rpc('theke_status', { p_key: K, p_id: b.id, p_status: 'angenommen' });
   assert.deepEqual((await lesen()).positionen.map(p => !!p.serviert), [false, false]);
@@ -163,7 +163,7 @@ test('Getränke zuerst servieren, dann das Essen', async () => {
 
 test('Küche meldet das Essen fertig, die Theke sieht es', async () => {
   const t2 = (await rpc('theke_tische', { p_key: K })).tische[1];
-  const b = await rpc('bestellung_aufgeben', { p_code: t2.code, p_positionen: [{ name: 'Cappuccino', menge: 1 }, { name: 'Rührei Genuss', menge: 1 }] });
+  const b = await rpc('bestellung_aufgeben', { p_code: t2.code, p_positionen: [{ name: 'Cappuccino', menge: 1 }, { name: 'Omelett-Bar', menge: 1 }] });
   const lesen = async () => (await rpc('theke_bestellungen', { p_key: K })).bestellungen.find(x => x.id === b.id);
   assert.equal((await rpc('kueche_fertig', { p_key: 'falsch', p_id: b.id })).fehler, 'key');
   // erst wenn die Theke angenommen hat, kann die Küche fertig melden
@@ -346,7 +346,7 @@ test('Karte pflegen: Preis, Texte, ausblenden, neuer Artikel, Extras', async () 
   const b = pos => rpc('bestellung_aufgeben', { p_code: t2.code, p_positionen: pos });
   let s0 = await stand();
   assert.equal(s0.artikel.find(a => a.name === 'Espresso').preis_cent, 290);
-  assert.ok(s0.artikel.find(a => a.name === 'Rührei Genuss').beschreibung.includes('Rührei'));
+  assert.ok(s0.artikel.find(a => a.name === 'Nannis Brunch-Favourite').beschreibung.includes('Rührei'));
   assert.equal((await rpc('chef_artikel_speichern', { p_key: 'falsch', p_name: 'Espresso', p_daten: { preis_cent: 1 } })).fehler, 'key');
   assert.equal((await rpc('chef_artikel_speichern', { p_key: K, p_name: 'Espresso', p_daten: { preis_cent: -5 } })).fehler, 'preis');
   assert.equal((await rpc('chef_artikel_speichern', { p_key: K, p_name: 'Espresso', p_daten: { preis_cent: 'abc' } })).fehler, 'ungueltig');
@@ -585,6 +585,22 @@ test('Kaffee & Kuchen Deal: nur montags 12–18 Uhr bestellbar, sonst nur sichtb
   }
 });
 
+test('Stullen: Avocado Garden mit genau einer Ei-Wahl, Trüffelstulle 15,50 €', async () => {
+  const tischCode = (await rpc('theke_tische', { p_key: K })).tische.at(-1).code;
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  const bestellen = (name, extras) => rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name, menge: 1, extras: extras.map(name => ({ name })) }] });
+  assert.equal((await bestellen('Avocado Garden', [])).fehler, 'ungueltig');
+  assert.equal((await bestellen('Avocado Garden', ['Ei: Rührei', 'Ei: Veganes Rührei'])).fehler, 'ungueltig');
+  const avo = await bestellen('Avocado Garden', ['Ei: Veganes Rührei']);
+  assert.equal(avo.ok, true); assert.equal(avo.summe_cent, 1390);
+  assert.equal((await bestellen('Truffle Mushroom Scramble', [])).summe_cent, 1550);
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  assert.equal((await bestellen('Vegan Scramble Garden', [])).summe_cent, 1390);
+  // Gestrichen: Rührei Genuss und die Bagels außer Lachs, Tofu und Sucuk
+  for (const weg of ['Rührei Genuss', 'Egg Bagel', 'Avocado & Poached Egg']) assert.equal((await bestellen(weg, [])).fehler, 'artikel');
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+});
+
 test('Glutenfrei: bei Porridge und Bagels als Extra wählbar, +1,50 € wird eingepreist', async () => {
   const tischCode = (await rpc('theke_tische', { p_key: K })).tische.at(-1).code;
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
@@ -594,7 +610,7 @@ test('Glutenfrei: bei Porridge und Bagels als Extra wählbar, +1,50 € wird ein
   assert.equal(porridge.summe_cent, 1090 + 150);
   const bagel = await bestellen('Salmon Bagel', ['Glutenfrei']);
   assert.equal(bagel.summe_cent, 1090 + 150);
-  assert.equal((await bestellen('Egg Bagel', [])).summe_cent, 890);   // ohne Häkchen kein Aufpreis
+  assert.equal((await bestellen('Sucuk Egg Bagel', [])).summe_cent, 990);   // ohne Häkchen kein Aufpreis
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
   // Nicht bei Gerichten ohne glutenfreie Variante, z. B. Açaí Bowl
   assert.equal((await bestellen('Classic Açaí Bowl', ['Glutenfrei'])).fehler, 'artikel');
