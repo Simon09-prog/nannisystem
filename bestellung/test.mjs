@@ -643,3 +643,121 @@ test('Theke zeigt nur den heutigen Tag: Bestellungen, offene Tische und Rufe vom
   await s.db.query("update tische set offen_seit = null, ruf_at = null where code = $1", [tischCode]);
   await s.db.query("update bestellungen set status = 'serviert' where id = $1", [b.id]);
 });
+
+// ---------------------------------------------------------------- Bezahlen am Tisch
+// Nur die Cloudflare-Funktion darf diese Aufrufe machen; sie kennt den geheimen Schlüssel.
+const geheim = async (fn, args = {}) => (await fetch(`${s.basis}/rest/v1/rpc/${fn}`,
+  { method: 'POST', headers: { apikey: s.geheim }, body: JSON.stringify(args) })).json();
+// Legt einen frischen Tisch an und bestellt darauf; gibt Tisch und Bestellung zurück
+const tischMitBestellung = async (name, positionen) => {
+  assert.equal((await rpc('theke_tisch_anlegen', { p_key: K, p_name: name, p_bereich: 'Bezahlen' })).ok, true);
+  const tisch = (await rpc('theke_tische', { p_key: K })).tische.find(x => x.name === name && x.bereich === 'Bezahlen');
+  const b = await rpc('bestellung_aufgeben', { p_code: tisch.code, p_positionen: positionen });
+  assert.equal(b.ok, true);
+  return { tisch, b };
+};
+
+test('Bezahlen im Handy: den Betrag rechnet die Datenbank, nicht das Handy', async () => {
+  const { tisch, b } = await tischMitBestellung('Z1', [
+    { name: 'Cappuccino', menge: 2, extras: [{ name: 'Extra Espresso Shot' }] },
+    { name: 'Espresso', menge: 1, extras: [] }]);
+  const offen = (390 + 150) * 2 + 290;
+  assert.equal(b.summe_cent, offen);
+
+  const z = await geheim('zahlung_start', { p_tisch: tisch.id, p_trinkgeld_cent: 100 });
+  assert.equal(z.ok, true);
+  assert.equal(z.betrag_cent, offen, 'die offene Summe kommt aus der Datenbank');
+  assert.equal(z.gesamt_cent, offen + 100);
+  // Solange SumUp nicht bestätigt hat, ist nichts bezahlt
+  let th = await rpc('theke_bestellungen', { p_key: K });
+  assert.equal(th.bestellungen.find(x => x.id === b.id).bezahlt_at, null);
+  // Kein zweiter Versuch am selben Tisch, solange der erste läuft
+  assert.equal((await geheim('zahlung_start', { p_tisch: tisch.id })).fehler, 'laeuft');
+  assert.equal((await geheim('zahlung_checkout', { p_id: z.id, p_checkout_id: 'co_1', p_client_transaction_id: 'ct_1' })).ok, true);
+
+  const gebucht = await geheim('zahlung_bestaetigt', { p_id: z.id, p_transaction_id: 'TX-1' });
+  assert.equal(gebucht.ok, true);
+  assert.equal(gebucht.abrechnung.summe_cent, offen);
+  assert.equal(gebucht.abrechnung.rest, false);
+  th = await rpc('theke_bestellungen', { p_key: K });
+  const nach = th.bestellungen.find(x => x.id === b.id);
+  assert.ok(nach.bezahlt_at, 'die Bestellung ist jetzt bezahlt');
+  assert.equal(nach.zahlart, 'handy');
+  assert.equal(th.tische_offen.includes(tisch.id), false, 'der Tisch ist wieder frei');
+  // Zweimal bestätigt (Rückmeldung und Nachfrage) bucht nicht doppelt
+  assert.deepEqual(await geheim('zahlung_bestaetigt', { p_id: z.id }), { ok: true, schon_gebucht: true });
+  // Nichts mehr offen: eine neue Zahlung gibt es nicht
+  assert.equal((await geheim('zahlung_start', { p_tisch: tisch.id })).fehler, 'nichts');
+  // Das Handy darf nur den Stand seiner eigenen Zahlung sehen
+  assert.deepEqual(await rpc('zahlung_stand', { p_id: z.id }), { ok: true, status: 'bezahlt', gesamt_cent: offen + 100 });
+  assert.deepEqual(await rpc('zahlung_stand', { p_id: '00000000-0000-0000-0000-000000000000' }), { ok: false });
+});
+
+test('Abgebrochene Zahlung: die Rechnung bleibt offen und wird bar kassiert', async () => {
+  const { tisch, b } = await tischMitBestellung('Z2', [{ name: 'Flat White', menge: 1, extras: [] }]);
+  const z = await geheim('zahlung_start', { p_tisch: tisch.id });
+  assert.equal(z.betrag_cent, 530);
+  assert.equal((await geheim('zahlung_fehlgeschlagen', { p_id: z.id, p_grund: 'abgebrochen' })).ok, true);
+  assert.equal((await rpc('zahlung_stand', { p_id: z.id })).status, 'fehlgeschlagen');
+  let th = await rpc('theke_bestellungen', { p_key: K });
+  assert.equal(th.bestellungen.find(x => x.id === b.id).bezahlt_at, null, 'nicht bezahlt');
+  // Eine abgebrochene Zahlung blockiert den nächsten Versuch nicht
+  assert.equal((await geheim('zahlung_start', { p_tisch: tisch.id })).ok, true);
+  // An der Theke bar kassiert
+  const bar = await rpc('theke_bezahlt', { p_key: K, p_tisch: tisch.id });
+  assert.equal(bar.summe_cent, 530);
+  th = await rpc('theke_bestellungen', { p_key: K });
+  assert.equal(th.bestellungen.find(x => x.id === b.id).zahlart, 'bar');
+  // Die offene Handy-Zahlung ist damit hinfällig
+  assert.equal((await rpc('zahlung_stand', { p_id: z.id })).status, 'fehlgeschlagen');
+});
+
+test('Tisch frei: Gäste sind weg, die Rechnung bleibt als offen stehen', async () => {
+  const { tisch, b } = await tischMitBestellung('Z3', [{ name: 'Iced Latte', menge: 1, extras: [] }]);
+  assert.equal((await rpc('theke_status', { p_key: K, p_id: b.id, p_status: 'angenommen' })).ok, true);
+  let th = await rpc('theke_bestellungen', { p_key: K });
+  assert.equal(th.tische_offen.includes(tisch.id), true);
+  assert.equal((await rpc('theke_tisch_frei', { p_key: K, p_tisch: tisch.id })).ok, true);
+  th = await rpc('theke_bestellungen', { p_key: K });
+  const nach = th.bestellungen.find(x => x.id === b.id);
+  assert.equal(nach.zahlart, 'offen', 'niemand behauptet, Geld bekommen zu haben');
+  assert.ok(nach.bezahlt_at);
+  assert.equal(th.tische_offen.includes(tisch.id), false, 'der Tisch ist wieder frei');
+});
+
+test('Trinkgeld ist höchstens so hoch wie die Rechnung', async () => {
+  const { tisch } = await tischMitBestellung('Z4', [{ name: 'Espresso', menge: 1, extras: [] }]);
+  const z = await geheim('zahlung_start', { p_tisch: tisch.id, p_trinkgeld_cent: 99999 });
+  assert.equal(z.betrag_cent, 290);
+  assert.equal(z.trinkgeld_cent, 290);
+  assert.equal(z.gesamt_cent, 580);
+  // Unsinnige Eingaben werden nicht negativ
+  await geheim('zahlung_fehlgeschlagen', { p_id: z.id });
+  const z2 = await geheim('zahlung_start', { p_tisch: tisch.id, p_trinkgeld_cent: -500 });
+  assert.equal(z2.trinkgeld_cent, 0);
+  await geheim('zahlung_fehlgeschlagen', { p_id: z2.id });
+  await rpc('theke_bezahlt', { p_key: K, p_tisch: tisch.id });
+});
+
+test('Bezahlen: die Aufrufe von SumUp sind von außen nicht erreichbar', async () => {
+  for (const fn of ['zahlung_start', 'zahlung_checkout', 'zahlung_bestaetigt', 'zahlung_fehlgeschlagen']) {
+    const res = await fetch(`${s.basis}/rest/v1/rpc/${fn}`, { method: 'POST', body: '{}' });
+    assert.equal(res.status, 404, fn + ' darf der Browser nicht aufrufen können');
+  }
+  assert.equal((await rpc('theke_bezahlt', { p_key: 'falsch', p_tisch: 1 })).fehler, 'key');
+  assert.equal((await rpc('theke_tisch_frei', { p_key: 'falsch', p_tisch: 1 })).fehler, 'key');
+  assert.equal((await rpc('theke_bezahlt', { p_key: K, p_tisch: 1, p_zahlart: 'handy' })).fehler, 'ungueltig');
+});
+
+test('Getrennt zahlen: nur ausgewählte Stück werden abgerechnet', async () => {
+  const { tisch, b } = await tischMitBestellung('Z5', [{ name: 'Espresso', menge: 3, extras: [] }]);
+  const teil = await rpc('theke_bezahlt', { p_key: K, p_tisch: tisch.id, p_auswahl: [{ id: b.id, pos: 0, menge: 1 }] });
+  assert.equal(teil.summe_cent, 290);
+  assert.equal(teil.rest, true);
+  // Der Rest steht noch offen und kann im Handy bezahlt werden
+  const z = await geheim('zahlung_start', { p_tisch: tisch.id });
+  assert.equal(z.betrag_cent, 580);
+  assert.equal((await geheim('zahlung_bestaetigt', { p_id: z.id })).ok, true);
+  const th = await rpc('theke_bestellungen', { p_key: K });
+  assert.equal(th.bestellungen.find(x => x.id === b.id).zahlart, 'handy');
+});

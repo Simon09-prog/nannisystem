@@ -17,13 +17,13 @@ const TYPEN = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
 // Nur diese Funktionen sind von außen erreichbar (wie die "grant"-Liste am Ende von schema.sql)
-const ERLAUBT = new Set(['tisch_info', 'bestellung_aufgeben', 'bestellung_status', 'zahlen_wuenschen', 'theke_bezahlt', 'kellner_rufen', 'theke_ruf_erledigt', 'bestellung_zurueckziehen', 'theke_serviert', 'kueche_fertig', 'schluessel_neu', 'schluessel_setzen', 'karte_stand', 'chef_karte', 'chef_artikel_speichern',
+const ERLAUBT = new Set(['tisch_info', 'bestellung_aufgeben', 'bestellung_status', 'zahlen_wuenschen', 'theke_bezahlt', 'theke_tisch_frei', 'zahlung_stand', 'kellner_rufen', 'theke_ruf_erledigt', 'bestellung_zurueckziehen', 'theke_serviert', 'kueche_fertig', 'schluessel_neu', 'schluessel_setzen', 'karte_stand', 'chef_karte', 'chef_artikel_speichern',
   'chef_artikel_loeschen', 'chef_extra_speichern', 'chef_extra_loeschen', 'theke_artikel', 'theke_ausverkauft',
   'theke_einstellungen', 'theke_zeiten_setzen', 'theke_ruhetag', 'theke_bewertung', 'theke_tag', 'theke_bestellungen', 'theke_status', 'theke_aktiv',
   'theke_tische', 'theke_tisch_anlegen', 'theke_tisch_loeschen', 'theke_tisch_neuer_code', 'theke_laden_code_neu',
   'chef_email_setzen', 'passwort_zuruecksetzen']);
 // Nur mit dem geheimen Schlüssel erreichbar (wie die Rolle service_role bei Supabase)
-const GEHEIM_ERLAUBT = new Set(['reset_anfordern']);
+const GEHEIM_ERLAUBT = new Set(['reset_anfordern', 'zahlung_start', 'zahlung_checkout', 'zahlung_bestaetigt', 'zahlung_fehlgeschlagen']);
 
 // memory: true = frische Datenbank nur im Arbeitsspeicher (für Tests)
 export async function start({ port = 8787, memory = false } = {}) {
@@ -121,7 +121,7 @@ export async function start({ port = 8787, memory = false } = {}) {
   });
   await new Promise(ok => server.listen(port, ok));
   basis = 'http://localhost:' + server.address().port;
-  return { basis, thekeKey, db, mails, rpc: async (fn, args = {}) => (await rpc(fn, args)).body,
+  return { basis, thekeKey, geheim, db, mails, rpc: async (fn, args = {}) => (await rpc(fn, args)).body,
     stop: async () => { await new Promise(ok => server.close(ok)); await db.close(); } };
 }
 

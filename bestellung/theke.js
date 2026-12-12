@@ -99,6 +99,7 @@
 
   // ------------------------------------------------------------ Zustand
   let bestellungen = [], aktiv = true;
+  let reiter = 'alle';         // Spalte "Erledigt": 'alle' oder 'offen'
   let zahlen = [];              // Tische, die zahlen möchten: [{tisch_id, tisch, bereich, seit}]
   let rufe = [];                // Tische, die einen Kellner rufen
   let tischeOffen = null;       // IDs der geöffneten Tische (null = die Datenbank kennt das noch nicht)
@@ -108,6 +109,20 @@
   // Essen, das die Küche fertig gemeldet hat und das noch nicht am Tisch ist
   const abholen = b => b.status === 'angenommen' && b.kueche_fertig_at && b.positionen.some(p => !p.getraenk && !p.serviert);
   const tischText = t => 'Tisch ' + t.tisch + (t.bereich ? ' ' + t.bereich : '');
+  // Was an einem Tisch noch offen ist: die Stück, die noch nicht abgerechnet sind, mit ihren Extras.
+  // Dieselbe Rechnung macht die Datenbank noch einmal selbst; hier ist sie nur zum Anzeigen.
+  const stueckPreis = p => (p.preis_cent || 0) + (p.extras || []).reduce((s, x) => s + (x.preis_cent || 0), 0);
+  const offenStueck = p => p.menge - (p.bezahlt || 0);
+  const offeneSumme = gruppe => gruppe.reduce((s, b) => s + b.positionen.reduce((t, p) => t + offenStueck(p) * stueckPreis(p), 0), 0);
+  const unbezahlt = b => !b.bezahlt_at && b.status !== 'abgelehnt';
+  // Ein Eintrag je Tisch mit offener Rechnung
+  const offeneTische = () => gruppen(bestellungen.filter(unbezahlt)).map(gruppe => ({
+    tisch_id: gruppe[0].tisch_id, tisch: gruppe[0].tisch, bereich: gruppe[0].bereich,
+    gruppe, summe: offeneSumme(gruppe), will: zahlen.some(z => z.tisch_id === gruppe[0].tisch_id)
+  })).filter(t => t.summe > 0)
+    // Wer zahlen möchte, steht oben; sonst der Tisch, der am längsten sitzt
+    .sort((a, b) => (b.will - a.will) || (new Date(a.gruppe[0].created_at) - new Date(b.gruppe[0].created_at)));
+  const bezahltText = b => b.zahlart === 'handy' ? 'im Handy bezahlt' : b.zahlart === 'offen' ? 'Tisch freigegeben' : 'bar bezahlt';
   let uhrFehler = 0;            // Unterschied zwischen der Uhr dieses Geräts und der Datenbank
   const gesehen = new Set();    // IDs, für die schon gegongt wurde
   let ersterAbruf = true, letzteErinnerung = 0, fehlversuche = 0;
@@ -209,6 +224,17 @@
     return knopf;
   }
 
+  // Ein Knopf, der erst nachfragt und dann erst handelt
+  function sicherKnopf(text, frage, tun) {
+    let sicher = false;
+    const knopf = h('button', { type: 'button', class: 'zweit', onclick: () => {
+      if (sicher) return tun();
+      sicher = true; knopf.textContent = frage; knopf.classList.add('warn');
+      setTimeout(() => { sicher = false; knopf.textContent = text; knopf.classList.remove('warn'); }, 4000);
+    } }, text);
+    return knopf;
+  }
+
   function karte(b) {
     const m = minuten(b), fertig = b.status === 'serviert' || b.status === 'abgelehnt';
     const knoepfe = b.status === 'neu'
@@ -227,7 +253,9 @@
         h('span', { class: 'name' }, p.name,
           p.extras.length > 0 && h('span', { class: 'extra' }, '+ ' + p.extras.map(x => x.name).join(', ')),
           p.notiz && h('span', { class: 'wunsch' }, p.notiz))))),
-      h('div', { class: 'fuss' }, h('span', {}, 'Nr. ' + b.nr + ' · ' + uhr(b)), h('span', {}, euro(b.summe_cent))),
+      h('div', { class: 'fuss' }, h('span', {}, 'Nr. ' + b.nr + ' · ' + uhr(b)),
+        b.status !== 'abgelehnt' && h('span', { class: 'stand ' + (b.bezahlt_at ? 'bezahlt' : 'offen') }, b.bezahlt_at ? bezahltText(b) : 'offen'),
+        h('span', {}, euro(b.summe_cent))),
       h('div', { class: 'knoepfe' }, knoepfe));
   }
 
@@ -298,34 +326,104 @@
       h('div', { class: 'knoepfe' }, knoepfe));
   }
 
+  // ------------------------------------------------------------ Offene Rechnungen
+  // Im Handy bezahlte Rechnungen verschwinden von selbst; hier wird bar kassiert oder der Tisch freigegeben.
+  async function abrechnen(t, zahlart) {
+    zahlen = zahlen.filter(z => z.tisch_id !== t.tisch_id);
+    const jetzt = new Date(Date.now() + uhrFehler).toISOString();
+    t.gruppe.forEach(b => { b.bezahlt_at = jetzt; b.zahlart = zahlart; if (b.status === 'neu' || b.status === 'angenommen') b.status = 'serviert'; });
+    if (tischeOffen && t.tisch_id != null) tischeOffen.delete(t.tisch_id);
+    zeichnen();   // sofort zeigen, nicht auf die Datenbank warten
+    try {
+      await NANNI.rpc(zahlart === 'offen' ? 'theke_tisch_frei' : 'theke_bezahlt', { p_key: KEY, p_tisch: t.tisch_id });
+    } catch { netz(false); }
+    abfragen();
+  }
+
+  function rechnungKarte(t) {
+    const offeneP = t.gruppe.flatMap(b => b.positionen).filter(p => offenStueck(p) > 0);
+    const willZahlen = t.will;
+    const teilweise = t.gruppe.some(b => b.positionen.some(p => p.bezahlt > 0));
+    return h('article', { class: 'karte unbezahlt' + (willZahlen ? ' will-zahlen' : ''), 'data-tisch': t.tisch_id, 'data-stand': 'offen' },
+      h('div', { class: 'karte-kopf' },
+        h('b', {}, 'Tisch ' + t.tisch),
+        h('span', { class: 'ort' }, t.bereich && h('span', { class: /drau/i.test(t.bereich) && 'aussen' }, t.bereich)),
+        h('time', {}, uhr(t.gruppe[0]))),
+      willZahlen && h('p', { class: 'frage' }, h('b', {}, 'Möchte zahlen.'), ' Bar an der Theke oder im Handy.'),
+      h('ul', { class: 'posten' }, offeneP.map(p => h('li', {},
+        h('span', { class: 'menge' }, offenStueck(p) + ' ×'),
+        h('span', { class: 'name' }, p.name,
+          p.extras.length > 0 && h('span', { class: 'extra' }, '+ ' + p.extras.map(x => x.name).join(', ')))))),
+      h('div', { class: 'fuss' },
+        h('span', {}, 'Nr. ' + t.gruppe.map(b => b.nr).join(', ') + (teilweise ? ' · teilweise bezahlt' : '')),
+        h('span', { class: 'offen' }, euro(t.summe) + ' offen')),
+      t.tisch_id != null && h('div', { class: 'knoepfe' },
+        h('button', { type: 'button', onclick: () => abrechnen(t, 'bar') }, 'Bar erhalten'),
+        sicherKnopf('Tisch frei', 'Ohne Zahlung?', () => abrechnen(t, 'offen'))));
+  }
+
+  // Hebt die Karte eines Tisches kurz hervor, wenn man seinen Zahlwunsch antippt
+  function hervorheben(id) {
+    const el = document.querySelector('#spalte-fertig .karte[data-tisch="' + id + '"]');
+    if (!el) return;
+    el.scrollIntoView({ block: 'nearest' });
+    el.classList.add('blick');
+    setTimeout(() => el.classList.remove('blick'), 1600);
+  }
+
   // ------------------------------------------------------------ Kellner-Rufe
-  // Bezahlt wird an der Kasse; die Theke führt keine Rechnung mehr. Hier stehen nur noch die Tische, die rufen.
+  // Tische, die sich melden: zuerst wer zahlen möchte, dann wer einen Kellner ruft.
   function tischeZeichnen() {
-    $('tische').hidden = !rufe.length;
-    $('tische-liste').replaceChildren(...rufe.map(r => h('button', { type: 'button', class: 'ruf', onclick: async () => {
+    const zahlKnoepfe = zahlen.map(z => {
+      const gruppe = bestellungen.filter(b => b.tisch_id === z.tisch_id && unbezahlt(b));
+      return h('button', { type: 'button', class: 'zahlen', onclick: () => { reiter = 'offen'; zeichnen(); hervorheben(z.tisch_id); } },
+        h('b', {}, 'Tisch ' + z.tisch), z.bereich && h('small', {}, z.bereich), h('em', {}, 'will zahlen'),
+        gruppe.length > 0 && h('span', {}, euro(offeneSumme(gruppe))));
+    });
+    const rufKnoepfe = rufe.map(r => h('button', { type: 'button', class: 'ruf', onclick: async () => {
       rufe = rufe.filter(x => x !== r); tischeZeichnen();
       try { await NANNI.rpc('theke_ruf_erledigt', { p_key: KEY, p_tisch: r.tisch_id }); } catch { netz(false); }
       abfragen();
-    } }, h('b', {}, 'Tisch ' + r.tisch), r.bereich && h('small', {}, r.bereich), h('em', {}, 'ruft · erledigt?'))));
+    } }, h('b', {}, 'Tisch ' + r.tisch), r.bereich && h('small', {}, r.bereich), h('em', {}, 'ruft · erledigt?')));
+    $('tische').hidden = !(zahlen.length || rufe.length);
+    $('tische-titel').textContent = zahlen.length && rufe.length ? 'Tische melden sich'
+      : zahlen.length ? 'Zahlen bitte' : 'Kellner gerufen';
+    $('tische-liste').replaceChildren(...zahlKnoepfe, ...rufKnoepfe);
   }
 
+  // Spalte "Erledigt": "Alle" zeigt jede Bestellung von heute, "Offen" nur die Tische, die noch nicht bezahlt haben.
+  function fertigZeichnen() {
+    const alle = bestellungen.filter(b => b.status === 'serviert' || b.status === 'abgelehnt')
+      .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 40);
+    const offeneL = offeneTische();
+    const s = $('spalte-fertig');
+    s.classList.toggle('voll', alle.length > 0);
+    s.querySelector('header span').textContent = alle.length;
+    $('reiter-offen').textContent = offeneL.length ? 'Offen ' + offeneL.length : 'Offen';
+    $('reiter-alle').setAttribute('aria-pressed', reiter === 'alle');
+    $('reiter-offen').setAttribute('aria-pressed', reiter === 'offen');
+    const karten = reiter === 'offen'
+      ? (offeneL.length ? offeneL.map(rechnungKarte) : [h('p', { class: 'leer' }, 'Alle Tische haben bezahlt.')])
+      : (alle.length ? alle.map(karte) : [h('p', { class: 'leer' }, 'Heute noch nichts erledigt.')]);
+    s.querySelector('.karten').replaceChildren(...karten);
+  }
+
+  for (const [id, wahl] of [['reiter-alle', 'alle'], ['reiter-offen', 'offen']])
+    $(id).addEventListener('click', () => { reiter = wahl; fertigZeichnen(); });
+
   function zeichnen() {
-    const spalten = {
-      'spalte-neu': [bestellungen.filter(b => b.status === 'neu'), 'Keine neuen Bestellungen.'],
-      'spalte-arbeit': [bestellungen.filter(b => b.status === 'angenommen'), 'Nichts in Arbeit.'],
-      'spalte-fertig': [bestellungen.filter(b => b.status === 'serviert' || b.status === 'abgelehnt')
-        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)).slice(0, 40), 'Heute noch nichts erledigt.']
-    };
-    for (const [id, [liste, leer]] of Object.entries(spalten)) {
+    const neuListe = bestellungen.filter(b => b.status === 'neu');
+    // Neu und In Arbeit: eine Karte pro Tisch
+    for (const [id, liste, leer] of [['spalte-neu', neuListe, 'Keine neuen Bestellungen.'],
+      ['spalte-arbeit', bestellungen.filter(b => b.status === 'angenommen'), 'Nichts in Arbeit.']]) {
       const s = $(id);
       s.classList.toggle('voll', liste.length > 0);
       s.querySelector('header span').textContent = liste.length;
-      // Neu und In Arbeit: eine Karte pro Tisch. Erledigt: jede Bestellung einzeln zum Nachsehen.
-      const karten = id === 'spalte-fertig' ? liste.map(karte) : gruppen(liste).map(tischKarte);
-      s.querySelector('.karten').replaceChildren(...(liste.length ? karten : [h('p', { class: 'leer' }, leer)]));
+      s.querySelector('.karten').replaceChildren(...(liste.length ? gruppen(liste).map(tischKarte) : [h('p', { class: 'leer' }, leer)]));
     }
+    fertigZeichnen();
     tischeZeichnen();
-    const n = spalten['spalte-neu'][0].length;
+    const n = neuListe.length;
     document.title = (n ? '(' + n + ') ' : '') + 'Theke – NANNI';
     $('schalter').setAttribute('aria-checked', aktiv);
     $('schalter-text').textContent = aktiv ? 'Bestellen am Handy ist an' : 'Bestellen am Handy ist aus';

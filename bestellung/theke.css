@@ -171,3 +171,19 @@ h1, h2, p { margin: 0; }
 /* Theke: die Küche hat das Essen fertig gemeldet */
 .karte.abholen { border: 2px solid var(--sage-deep); }
 .karte .abholen-hinweis { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--sage-deep); color: #fff; font-weight: 600; }
+
+/* Erledigt: Reiter "Alle" und "Offen" */
+.spalte .reiter { display: flex; gap: 6px; margin-left: auto; }
+.spalte .reiter button { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; font: 600 .74rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.spalte .reiter button[aria-pressed="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--paper); }
+.fuss { flex-wrap: wrap; column-gap: 10px; }
+/* In der schmalen Spalte steht "bezahlt" oder "offen" in einer eigenen Zeile */
+.fuss .stand { order: 3; flex: 1 0 100%; }
+.fuss .offen { color: #9a6410; font-weight: 600; }
+.fuss .bezahlt { color: var(--sage-deep); font-weight: 600; }
+/* Offene Rechnungen stehen im Reiter "Offen" voll da, nicht blass wie das Erledigte */
+#spalte-fertig .karte.unbezahlt { padding: 14px 16px; opacity: 1; border-color: #dcc9a4; }
+#spalte-fertig .karte.will-zahlen { border: 2px solid var(--amber); }
+.karte.blick { animation: blick 1.6s ease-out; }
+@keyframes blick { from { box-shadow: 0 0 0 4px var(--amber); } }
+@media (prefers-reduced-motion: reduce) { .karte.blick { animation: none; } }
