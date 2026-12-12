@@ -64,8 +64,29 @@
   <section class="feld breit chef" hidden>
     <header><h2>Heute</h2><button type="button" class="klein-knopf" id="tag-neu">Aktualisieren</button></header>
     <div class="kacheln" id="tag-kacheln"></div>
+    <h3>Wie wurde bezahlt</h3>
+    <div class="kacheln" id="tag-zahlung"></div>
     <h3>Am meisten bestellt</h3>
     <ol class="top" id="tag-top"></ol>
+  </section>
+
+  <section class="feld breit chef" hidden>
+    <header><h2>Zahlungen im Handy</h2><button type="button" class="klein-knopf" id="zahlungen-neu">Aktualisieren</button></header>
+    <p class="erklaer">Alle Zahlungen von heute. Erstatten schickt das Geld über SumUp zurück an den Gast;
+      die Gebühr von SumUp kommt dabei nicht zurück.</p>
+    <ul class="liste" id="zahlungen"></ul>
+  </section>
+
+  <section class="feld chef" hidden>
+    <header><h2>Trinkgeld</h2></header>
+    <p class="erklaer">Was das Handy dem Gast beim Bezahlen vorschlägt. Drei Sätze in Prozent.</p>
+    <form class="zeile" id="trinkgeld-form">
+      <label class="an"><input type="checkbox" id="trinkgeld-an"><span>Trinkgeld vorschlagen</span></label>
+      <input type="number" id="trinkgeld-1" min="1" max="50" step="1" aria-label="Erster Satz in Prozent">
+      <input type="number" id="trinkgeld-2" min="1" max="50" step="1" aria-label="Zweiter Satz in Prozent">
+      <input type="number" id="trinkgeld-3" min="1" max="50" step="1" aria-label="Dritter Satz in Prozent">
+      <button type="submit">Speichern</button>
+    </form>
   </section>
 
   <section class="feld breit" id="feld-ausverkauft">

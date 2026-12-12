@@ -7,6 +7,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const euro = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
+  const uhr = t => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   function h(tag, props = {}, ...kinder) {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
@@ -113,7 +114,7 @@
     $('chef-leiste').hidden = false;
     chefBereiche().forEach(f => { f.hidden = false; });
     einstellungenZeigen(e);
-    tagLaden(); tischeLaden(); karteLaden();
+    tagLaden(); zahlungenLaden(); tischeLaden(); karteLaden();
   }
 
   // ------------------------------------------------------------ Heute
@@ -123,11 +124,70 @@
     const kachel = (wert, name) => h('div', { class: 'kachel' }, h('b', {}, String(wert)), h('span', {}, name));
     $('tag-kacheln').replaceChildren(kachel(t.anzahl, 'Bestellungen'), kachel(euro(t.umsatz_cent), 'Umsatz am Handy bestellt'),
       kachel(t.tische, 'Tische'), kachel(t.abgelehnt, 'abgelehnt'));
+    // Nach Zahlart: bar an der Theke, im Handy, noch offen
+    const z = t.zahlung || {};
+    $('tag-zahlung').replaceChildren(kachel(euro(z.handy_cent || 0), 'im Handy bezahlt'), kachel(euro(z.bar_cent || 0), 'bar kassiert'),
+      kachel(euro(z.offen_cent || 0), 'noch offen'), kachel(euro(z.trinkgeld_cent || 0), 'Trinkgeld'));
     $('tag-top').replaceChildren(...(t.top.length
       ? t.top.map(x => h('li', {}, h('span', {}, x.name), h('b', {}, x.menge + ' ×')))
       : [h('li', { class: 'leer' }, 'Heute wurde noch nichts bestellt.')]));
   }
   $('tag-neu').addEventListener('click', tagLaden);
+
+  // ------------------------------------------------------------ Zahlungen im Handy
+  async function zahlungenLaden() {
+    const a = await chef('theke_zahlungen');
+    if (!a.ok) return;
+    $('zahlungen').replaceChildren(...(a.zahlungen.length
+      ? a.zahlungen.map(zahlungZeile)
+      : [h('li', { class: 'leer' }, 'Heute hat noch niemand im Handy bezahlt.')]));
+  }
+  $('zahlungen-neu').addEventListener('click', zahlungenLaden);
+
+  // Warum eine Zahlung nicht durchging, in Worten statt in Technik
+  const GRUND = { failed: 'abgebrochen', expired: 'Zeit abgelaufen', abgelaufen: 'Versuch abgelaufen',
+    'anders abgerechnet': 'anders abgerechnet' };
+
+  function zahlungZeile(z) {
+    const offen = z.gesamt_cent - z.erstattet_cent;
+    const stand = z.status === 'bezahlt'
+      ? (z.erstattet_cent ? 'erstattet: ' + euro(z.erstattet_cent) : 'bezahlt')
+      : 'nicht bezahlt' + (z.grund ? ' · ' + (GRUND[z.grund] || z.grund) : '');
+    const zeile = h('li', {},
+      h('span', {}, h('b', {}, z.tisch ? 'Tisch ' + z.tisch : 'Tisch weg'),
+        h('small', {}, ' · ' + uhr(z.zeit) + ' · ' + stand + (z.trinkgeld_cent ? ' · TG ' + euro(z.trinkgeld_cent) : ''))),
+      h('span', { class: 'betrag' }, euro(z.gesamt_cent)));
+    // Geld zurück: erst fragen, dann tun. Zwei Tipper, damit das nicht aus Versehen passiert.
+    if (z.status === 'bezahlt' && offen > 0) {
+      let sicher = false;
+      const knopf = h('button', { type: 'button', class: 'klein-knopf', onclick: async () => {
+        if (!sicher) { sicher = true; knopf.textContent = euro(offen) + ' wirklich zurück?'; return; }
+        knopf.disabled = true; knopf.textContent = 'Einen Moment …';
+        let a = null;
+        try {
+          a = await (await fetch('/api/zahlung/erstatten', { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ key: CHEF, id: z.id }) })).json();
+        } catch { /* gleich melden */ }
+        if (a && a.ok) { hinweis(euro(a.betrag_cent) + ' gehen an den Gast zurück.'); return zahlungenLaden(); }
+        sicher = false; knopf.disabled = false; knopf.textContent = 'Erstatten';
+        hinweis(a && a.fehler === 'keine_transaktion'
+          ? 'Zu dieser Zahlung fehlt die Nummer von SumUp. Bitte im SumUp-Konto erstatten.'
+          : 'Das hat nicht geklappt. Versucht es noch einmal oder erstattet im SumUp-Konto.');
+      } }, 'Erstatten');
+      zeile.addEventListener('pointerleave', () => { if (sicher && !knopf.disabled) { sicher = false; knopf.textContent = 'Erstatten'; } });
+      zeile.append(knopf);
+    }
+    return zeile;
+  }
+
+  // ------------------------------------------------------------ Trinkgeld
+  $('trinkgeld-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const saetze = [1, 2, 3].map(i => Number($('trinkgeld-' + i).value)).filter(x => x >= 1 && x <= 50);
+    const a = await chef('theke_trinkgeld', { p_an: $('trinkgeld-an').checked, p_saetze: saetze.length ? saetze : null });
+    hinweis(a.ok ? 'Trinkgeld gespeichert.' : 'Bitte ein bis drei Sätze zwischen 1 und 50 Prozent.');
+    if (a.ok) einstellungenZeigen(await chef('theke_einstellungen'));
+  });
 
   // ------------------------------------------------------------ Ausverkauft (Theken-Zugang)
   let artikel = [];
@@ -264,6 +324,8 @@
     }));
     ruhetage = e.ruhetage; ruhetageZeichnen();
     $('bewertung-url').value = e.bewertung_url;
+    $('trinkgeld-an').checked = e.trinkgeld_an !== false;
+    [1, 2, 3].forEach(i => { $('trinkgeld-' + i).value = (e.trinkgeld_saetze || [])[i - 1] || ''; });
     $('chef-email').value = e.chef_email || '';
     // Zugänge: Hinweis, solange Theke und Chef noch denselben Schlüssel nutzen
     $('zugang-stand').textContent = e.chef_gesetzt

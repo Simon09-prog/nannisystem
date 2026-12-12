@@ -230,8 +230,8 @@
         h('button', { type: 'button', 'aria-label': 'Mehr', onclick: () => schritt(1) }, zeichen(PLUS)));
     }
 
-    // Hinweis im Warenkorb und bei den Bestellungen: bezahlt wird nicht am Handy
-    const zahlenHinweis = () => h('p', { class: 'nb-zahlen-hinweis' }, h('b', {}, 'An der Theke bezahlen.'), ' Bezahlt wird nicht am Handy, sondern bei uns an der Theke.');
+    // Hinweis im Warenkorb und bei den Bestellungen: wie bezahlt wird
+    const zahlenHinweis = () => h('p', { class: 'nb-zahlen-hinweis' }, h('b', {}, 'Bezahlt wird am Ende.'), ' Hier im Handy oder bar bei uns an der Theke.');
 
     // ---------------------------------------------------------- Blatt: Kaffee & Kuchen Deal nur unten an der Theke
     function kuchenHinweis() {
@@ -423,6 +423,155 @@
         h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: mehrere }, 'Wir sind mehrere'));
     }
 
+    // ---------------------------------------------------------- Bezahlen im Handy
+    // Unsere eigene Server-Funktion legt die Zahlung bei SumUp an und gibt die Adresse der Bezahlseite
+    // zurück; dorthin geht das Handy. Kartendaten sehen wir nie, das Geld geht direkt an das Café.
+    // Wie viel zu zahlen ist, rechnet immer die Datenbank; dieses Skript zeigt es nur an.
+    const zahlApi = async (pfad, daten) => {
+      const res = await fetch('/api/zahlung/' + pfad, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(daten), cache: 'no-store' });
+      if (!res.ok) throw new Error('zahlung ' + res.status);
+      return res.json();
+    };
+    const tischWerte = () => ({ p_code: code, ...(info.wahl && tisch && { p_tisch: tisch.id }) });
+    // Bezahlen anbieten, sobald etwas serviert und noch nicht bezahlt ist
+    const zahlbar = () => bestellungen.some(b => !b.bezahlt && b.status === 'serviert');
+    const schliessen = b => h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => b.d.close() }, 'Schließen');
+    // Ob Trinkgeld vorgeschlagen wird und mit welchen Sätzen, stellt der Chef ein
+    const TRINKGELD = (info.trinkgeld && info.trinkgeld.an && (info.trinkgeld.saetze || []).filter(x => x > 0).slice(0, 3)) || [];
+
+    async function rechnungBlatt() {
+      if (!tisch) return tischWaehlen(rechnungBlatt);
+      const b = blatt('Eure Rechnung', tischName(tisch));
+      b.inhalt.append(h('p', { class: 'nb-klein' }, 'Einen Moment …'));
+      let r = null;
+      try { r = await NANNI.rpc('tisch_rechnung', tischWerte()); } catch { /* gleich melden */ }
+      if (!r || !r.ok) {
+        b.inhalt.replaceChildren(h('p', { class: 'nb-fehler' }, 'Das klappt gerade nicht. Kommt bitte kurz zu uns an die Theke.'));
+        return b.fuss.replaceChildren(schliessen(b));
+      }
+      if (!r.summe_cent) {
+        b.inhalt.replaceChildren(h('p', { class: 'nb-bescheid' }, h('b', {}, 'Alles bezahlt.'), ' Danke für euren Besuch.'));
+        return b.fuss.replaceChildren(schliessen(b));
+      }
+      rechnungZeigen(b, r);
+    }
+
+    // Was am Tisch offen ist. Die Rechnung gehört dem Tisch: Wer zuerst zahlt, zahlt für den Tisch.
+    function rechnungZeigen(b, r) {
+      b.inhalt.replaceChildren(
+        h('ul', { class: 'nb-zeilen' }, r.posten.map(p => h('li', {},
+          h('span', { class: 'was' }, h('b', {}, p.menge + ' × ' + p.name),
+            p.extras.length > 0 && h('small', {}, p.extras.join(', '))),
+          h('span', { class: 'preis' }, euro(p.menge * p.preis_cent))))),
+        h('p', { class: 'nb-klein' }, 'Alles, was an diesem Tisch noch offen ist. Ihr könnt danach weiter bestellen.'));
+      b.fuss.replaceChildren(
+        h('div', { class: 'nb-summe' }, h('span', {}, 'Summe'), h('b', {}, euro(r.summe_cent))),
+        h('button', { class: 'nb-knopf mitte', type: 'button', onclick: ev => (TRINKGELD.length ? trinkgeldZeigen(b, r) : ohneTrinkgeld(b, r, ev.currentTarget)) }, 'Im Handy bezahlen'),
+        h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => barZeigen(b, r) }, 'Bar an der Theke zahlen'));
+    }
+
+    // Hat der Chef Trinkgeld ausgeschaltet, geht es ohne Zwischenschritt zur Bezahlseite
+    function ohneTrinkgeld(b, r, knopf) {
+      const fehler = h('p', { class: 'nb-fehler', role: 'alert', hidden: true });
+      knopf.after(fehler);
+      return starten(b, r, 0, knopf, fehler);
+    }
+
+    // Trinkgeld ist freiwillig; vorgeschlagen ist der mittlere Satz, auf 10 Cent gerundet
+    function trinkgeldZeigen(b, r) {
+      const satz = TRINKGELD[Math.min(1, TRINKGELD.length - 1)];
+      let tip = Math.round(r.summe_cent * satz / 100 / 10) * 10;
+      const gesamt = h('p', { class: 'nb-gesamt' });
+      const knoepfe = [...TRINKGELD.map(satz => ({ satz, cent: Math.round(r.summe_cent * satz / 100 / 10) * 10 })), { satz: 0, cent: 0 }]
+        .map(w => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => waehlen(w.cent) },
+          h('b', {}, w.satz ? w.satz + ' %' : 'Kein'), h('small', {}, w.satz ? euro(w.cent) : 'Trinkgeld')));
+      const waehlen = cent => {
+        tip = cent;
+        gesamt.replaceChildren(h('span', {}, 'Ihr zahlt'), h('b', {}, euro(r.summe_cent + tip)));
+        knoepfe.forEach((k, i) => k.setAttribute('aria-pressed', String((i < TRINKGELD.length ? Math.round(r.summe_cent * TRINKGELD[i] / 100 / 10) * 10 : 0) === tip)));
+      };
+      b.d.querySelector('h3').textContent = T('Trinkgeld?');
+      b.inhalt.replaceChildren(
+        h('p', { class: 'nb-klein' }, 'Freiwillig, geht direkt an das Team.'),
+        h('div', { class: 'nb-trinkgeld' }, knoepfe),
+        h('div', { class: 'nb-summe klein' }, h('span', {}, 'Rechnung'), h('span', {}, euro(r.summe_cent))));
+      const fehler = h('p', { class: 'nb-fehler', role: 'alert', hidden: true });
+      const weiter = h('button', { class: 'nb-knopf mitte', type: 'button', onclick: () => starten(b, r, tip, weiter, fehler) }, 'Weiter zur Zahlung');
+      b.fuss.replaceChildren(gesamt, weiter, fehler,
+        h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => { b.d.querySelector('h3').textContent = T('Eure Rechnung'); rechnungZeigen(b, r); } }, 'Zurück'));
+      waehlen(tip);
+    }
+
+    // Ab hier übernimmt SumUp: Apple Pay, Google Pay, Karte oder PayPal auf deren Seite
+    async function starten(b, r, tip, knopf, fehler) {
+      knopf.disabled = true; fehler.hidden = true;
+      const melden = text => { fehler.textContent = T(text); fehler.hidden = false; knopf.disabled = false; };
+      try {
+        const a = await zahlApi('start', { code, tisch: info.wahl && tisch ? tisch.id : null, trinkgeld_cent: tip });
+        if (a.ok && a.url) { location.href = a.url; return; }
+        melden({
+          laeuft: 'Für diesen Tisch läuft gerade schon eine Zahlung. Wartet eine Minute oder fragt am Tisch nach.',
+          nichts: 'Hier ist nichts mehr offen. Vielleicht hat am Tisch schon jemand bezahlt.',
+          tisch: 'Wir finden euren Tisch nicht. Kommt bitte kurz zu uns an die Theke.',
+          nicht_eingerichtet: 'Bezahlen im Handy geht hier noch nicht. Zahlt bitte bei uns an der Theke.'
+        }[a.fehler] || 'Das klappt gerade nicht. Zahlt bitte bei uns an der Theke.');
+      } catch { melden('Keine Verbindung. Versucht es noch einmal.'); }
+    }
+
+    // Der andere Weg: der Theke Bescheid geben, dass bar gezahlt wird
+    async function barZeigen(b, r) {
+      const fehler = h('p', { class: 'nb-fehler', role: 'alert', hidden: true });
+      const knopf = h('button', { class: 'nb-knopf mitte', type: 'button', onclick: async () => {
+        knopf.disabled = true; fehler.hidden = true;
+        try {
+          const antwort = await NANNI.rpc('zahlen_wuenschen', tischWerte());
+          if (antwort.ok) {
+            b.inhalt.replaceChildren(h('p', { class: 'nb-bescheid' }, h('b', {}, 'Die Theke weiß Bescheid.'), ' Jemand kommt zu euch an den Tisch.'),
+              h('div', { class: 'nb-summe' }, h('span', {}, 'Offen'), h('b', {}, euro(r.summe_cent))));
+            return b.fuss.replaceChildren(schliessen(b));
+          }
+          fehler.textContent = T('Das hat nicht geklappt. Kommt bitte kurz zu uns an die Theke.');
+        } catch { fehler.textContent = T('Keine Verbindung. Versucht es noch einmal.'); }
+        fehler.hidden = false; knopf.disabled = false;
+      } }, 'Ja, wir zahlen bar');
+      b.inhalt.replaceChildren(h('p', {}, 'Wir sagen der Theke Bescheid, dass ihr bar zahlen möchtet. Jemand kommt dann zu euch.'),
+        h('div', { class: 'nb-summe' }, h('span', {}, 'Offen'), h('b', {}, euro(r.summe_cent))));
+      b.fuss.replaceChildren(knopf, fehler,
+        h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => rechnungZeigen(b, r) }, 'Zurück'));
+    }
+
+    // Rückkehr von der Bezahlseite. Dass der Browser hier ankommt, beweist nichts:
+    // Ob das Geld da ist, sagt uns nur SumUp selbst, und danach fragt unsere Server-Funktion.
+    async function zahlungPruefen(id) {
+      const b = blatt('Zahlung', tisch ? tischName(tisch) : '');
+      const text = h('p', { class: 'nb-bescheid' }, 'Wir fragen kurz nach, ob die Zahlung durch ist …');
+      b.inhalt.append(text);
+      b.fuss.append(schliessen(b));
+      for (let versuch = 0; versuch < 12; versuch++) {
+        let a = null;
+        try { a = await zahlApi('stand', { id }); } catch { /* gleich noch einmal */ }
+        if (a && a.ok && a.status === 'bezahlt') {
+          b.d.querySelector('h3').textContent = T('Bezahlt');
+          text.replaceChildren(h('b', {}, 'Danke, das war es schon.'), ' ', T('An der Theke steht euer Tisch jetzt von selbst auf bezahlt.'));
+          if (a.gesamt_cent) b.inhalt.append(h('div', { class: 'nb-summe' }, h('span', {}, 'Gezahlt'), h('b', {}, euro(a.gesamt_cent))));
+          bestellungen.forEach(x => { x.bezahlt = true; });
+          merken.schreiben('bestellungen', bestellungen);
+          leisteZeichnen(); standZeichnen();
+          return;
+        }
+        if (a && a.ok && a.status === 'fehlgeschlagen') {
+          text.className = 'nb-fehler';
+          text.replaceChildren(h('b', {}, 'Die Zahlung ist nicht durchgegangen.'), ' ', T('Eure Rechnung steht noch offen.'));
+          return b.fuss.replaceChildren(
+            h('button', { class: 'nb-knopf mitte', type: 'button', onclick: () => { b.d.close(); rechnungBlatt(); } }, 'Noch einmal versuchen'),
+            schliessen(b));
+        }
+        await new Promise(f => setTimeout(f, 1500));
+      }
+      text.replaceChildren(h('b', {}, 'Das dauert gerade länger.'), ' ', T('Schaut gleich noch einmal auf eure Rechnung oder fragt uns an der Theke.'));
+    }
+
     // ---------------------------------------------------------- Blatt: Kellner rufen
     function rufBlatt() {
       if (!tisch) return tischWaehlen(rufBlatt);
@@ -447,7 +596,7 @@
     const STAND = {
       neu: ['Ist bei uns angekommen', 'Wir schauen gleich drauf.'],
       angenommen: ['Wird gerade zubereitet', 'Wir bringen es euch an den Tisch.'],
-      serviert: ['Serviert', 'Lasst es euch schmecken. Bezahlt wird an der Theke.'],
+      serviert: ['Serviert', 'Lasst es euch schmecken.'],
       abgelehnt: ['Konnten wir nicht annehmen', 'Kommt bitte kurz zu uns an die Theke.']
     };
     const BEZAHLT = ['Bezahlt', 'Danke für euren Besuch.'];
@@ -483,16 +632,19 @@
       const b = blatt('Eure Bestellungen');
       standListe = b.inhalt; standZeichnen();
       b.d.addEventListener('close', () => { standListe = null; });
-      // Bezahlt wird an der Theke; einen Knopf "Wir möchten zahlen" gibt es nicht.
-      b.fuss.append(zahlenHinweis(), h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => b.d.close() }, 'Weiter in der Karte'));
+      b.fuss.append(zahlbar()
+        ? h('button', { class: 'nb-knopf mitte', type: 'button', onclick: () => { b.d.close(); rechnungBlatt(); } }, 'Rechnung und bezahlen')
+        : zahlenHinweis(),
+        h('button', { class: 'nb-knopf hell mitte', type: 'button', onclick: () => b.d.close() }, 'Weiter in der Karte'));
     }
 
     // Regelmäßig nachfragen, solange etwas offen ist und die Seite sichtbar ist
     let wecker = null;
     async function standAbfragen() {
       clearTimeout(wecker);
-      // Nachfragen, bis alles serviert oder abgelehnt ist (bezahlt wird an der Theke, das sieht die Karte nicht mehr)
-      const offen = bestellungen.filter(b => !fertig(b));
+      // Nachfragen, bis alles serviert oder abgelehnt und bezahlt ist. So verschwindet der Zahlen-Knopf
+      // auch dann, wenn jemand anderes am Tisch bezahlt hat.
+      const offen = bestellungen.filter(b => (!fertig(b) || (!b.bezahlt && b.status !== 'abgelehnt')) && Date.now() - b.zeit < 4 * STUNDE);
       if (!offen.length || document.hidden) return;
       try {
         const antwort = await NANNI.rpc('bestellung_status', { p_ids: offen.map(b => b.id) });
@@ -525,6 +677,10 @@
           h('i'), h('span', { class: 'text' }, h('b', {}, 'Bestellung Nr. ' + letzte.nr), ' · ' + stand(letzte)[0]),
           h('span', { class: 'mehr' }, offen > 1 ? offen + ' offen' : 'ansehen')));
       }
+      if (zahlbar()) {
+        leiste.append(h('button', { class: 'nb-zahlen', type: 'button', onclick: rechnungBlatt },
+          h('span', { class: 'text' }, h('b', {}, 'Rechnung'), ' · bezahlen oder ansehen'), h('span', { class: 'mehr' }, 'öffnen')));
+      }
       if (korb.length && bestellbar) {
         leiste.append(h('button', { class: 'nb-korb', type: 'button', onclick: korbBlatt },
           h('span', { class: 'anzahl' }, String(korbAnzahl())), h('span', { class: 'text' }, 'Bestellung ansehen', tisch && h('small', {}, tischName(tisch))), h('span', {}, euro(korbSumme()))));
@@ -542,7 +698,14 @@
     leisteZeichnen();
     standAbfragen();
     setInterval(leisteZeichnen, 60e3);
-    // Ohne Tischnummer geht es nicht los: gleich beim Öffnen fragen
-    if (info.wahl && bestellbar && !tisch) tischWaehlen(null, true);
+    // Kommt der Gast von der Bezahlseite zurück (…&bezahlt=Kennung), gleich nachfragen, ob das Geld da ist
+    const zurueck = new URLSearchParams(location.search).get('bezahlt');
+    if (zurueck) {
+      history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(code));
+      zahlungPruefen(zurueck);
+    } else if (info.wahl && bestellbar && !tisch) {
+      // Ohne Tischnummer geht es nicht los: gleich beim Öffnen fragen
+      tischWaehlen(null, true);
+    }
   }
 })();

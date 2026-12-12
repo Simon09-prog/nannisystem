@@ -142,3 +142,17 @@ button.nb-sitz { cursor: pointer; }
 /* Hinweis "An der Theke bezahlen": gut sichtbar im Warenkorb und bei den Bestellungen */
 .nb-zahlen-hinweis { margin: 0 0 12px; padding: 12px 16px; border-radius: 14px; background: #fff3c4; color: #5b4700; font-size: .95rem; }
 .nb-zahlen-hinweis b { font-weight: 600; }
+
+/* Bezahlen im Handy */
+.nb-leiste .nb-zahlen { min-height: 52px; padding: 0 18px; background: var(--espresso); color: var(--paper); font-size: 1rem !important; }
+.nb-leiste .nb-zahlen b { font-weight: 600; }
+.nb-leiste .nb-zahlen .mehr { color: inherit; opacity: .75; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.nb-trinkgeld { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 14px; }
+.nb-trinkgeld button { display: grid; gap: 2px; min-height: 74px; padding: 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); color: var(--espresso); font: 400 .95rem/1.2 var(--sans); cursor: pointer; }
+.nb-trinkgeld button b { font: 500 1.2rem/1 var(--sans); }
+.nb-trinkgeld button small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.nb-trinkgeld button[aria-pressed="true"] { border: 2px solid var(--sage-deep); background: var(--sage-soft); }
+.nb-trinkgeld button[aria-pressed="true"] small { color: var(--sage-deep); }
+.nb-gesamt { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12px; font-size: 1.05rem; }
+.nb-gesamt b { font: 500 1.9rem/1 var(--serif); font-variant-numeric: tabular-nums; color: var(--sage-deep); }
+.nb-summe.klein { color: var(--muted); font-size: .95rem; }
