@@ -146,8 +146,8 @@ window.NANNI_EN = {
   // Loaded Sourdough Stullen
   'Stullen': 'Sourdough toasts',
   'Groß, üppig belegt, auf geröstetem Sauerteig': 'Big, generously topped, on toasted sourdough',
-  'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, Parmesan, Wildkräuter und Pickled Onions.':
-    'Toasted sourdough, cream cheese, truffle scrambled eggs, homemade creamy mushroom sauce, real shaved truffle, parmesan, wild herbs and pickled onions.',
+  'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, veganes Reibetopping, Wildkräuter und Pickled Onions.':
+    'Toasted sourdough, cream cheese, truffle scrambled eggs, homemade creamy mushroom sauce, real shaved truffle, vegan grated topping, wild herbs and pickled onions.',
   'Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.':
     'Toasted sourdough, homemade avocado mash, two poached eggs, wild herbs, a variety of tomatoes and pickled onions. Also available with scrambled eggs or our homemade vegan scramble.',
   'Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.':
@@ -393,6 +393,8 @@ window.NANNI_EN = {
   'Trüffelcreme': 'Truffle cream',
   'Sriracha-Mayo': 'Sriracha mayo',
   'z. B. koffeinfrei, ohne Zwiebeln': 'e.g. decaf, no onions',
+  'Unsere Milch kommt frisch vom Hof: Große Kintrup aus Münster, volle Milch mit mindestens 3,8 % Fett, traditionell pasteurisiert und ohne Gentechnik.': 'Our milk comes fresh from the farm: Große Kintrup in Münster, whole milk with at least 3.8% fat, traditionally pasteurised and GMO-free.',
+  'Milch vom Hof': 'Milk from the farm',
   'Milchalternativen ohne Aufpreis: Hafer- und Kokosmilch. Beim Bestellen am Handy wählt ihr die Milch direkt aus.': 'Milk alternatives at no extra charge: oat and coconut milk. When ordering by phone, you choose your milk right away.',
   'Dip inklusive': 'Dip included',
   'Bitte Dip wählen': 'Please choose a dip',

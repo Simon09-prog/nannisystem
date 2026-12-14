@@ -982,7 +982,7 @@ insert into artikel (name, kategorie, preis_cent, getraenk, beschreibung) values
   ('fritz-spritz Bio-Rhabarberschorle 0,2 l', 'soft', 330, true, ''),
   ('Zurück zu den Quellen, still 0,33 l', 'soft', 350, true, ''),
   ('Zurück zu den Quellen, sprudelnd 0,33 l', 'soft', 350, true, ''),
-  ('Truffle Mushroom Scramble', 'stullen', 1550, false, 'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, Parmesan, Wildkräuter und Pickled Onions.'),
+  ('Truffle Mushroom Scramble', 'stullen', 1550, false, 'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, veganes Reibetopping, Wildkräuter und Pickled Onions.'),
   ('Avocado Garden', 'stullen', 1390, false, 'Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.'),
   ('Vegan Scramble Garden', 'stullen', 1390, false, 'Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.'),
   ('Apfel-Brie-Grilltoast', 'lunchdeal', 1390, false, 'Knusprig getoastet, gefüllt mit Apfel, Brie und Feigensenf. Dazu Preiselbeersoße, eine kleine Portion Pommes und Salat mit Granatapfelkernen und Walnüssen, abgerundet mit Apfel-Senf-Vinaigrette.'),
