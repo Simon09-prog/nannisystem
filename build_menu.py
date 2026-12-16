@@ -15,7 +15,7 @@ menu = json.load(open(os.path.join(HERE, "menu.json"), encoding="utf-8"))
 cats = menu["kategorien"]
 
 # Kategorien ohne Foto bekommen ein Linien-Icon (Symbole stehen in beiden Seiten im <defs>-Block)
-ICON = {"winter": "i-cup", "favourites": "i-iced", "fresh": "i-citrus", "soft": "i-bottle", "fruehstueck": "i-egg",
+ICON = {"winter": "i-cup", "favourites": "i-iced", "fresh": "i-citrus", "soft": "i-bottle", "fruehstueck": "i-egg", "brunch": "i-egg",
         "bowls": "i-bowl", "lunchdeal": "i-bowl", "tee-matcha": "i-cup", "limo": "i-spritz", "shokupan": "i-bagel", "sweets": "i-waffle", "bagels": "i-bagel", "waffeln": "i-waffle"}
 # Markierung -> (CSS-Klasse, Text, Icon)
 TAG = {"vegan": ("tag-vegan", "vegan", "i-leaf"), "veggie": ("tag-veggie", "veggie", "i-leaf"),

@@ -524,13 +524,15 @@ test('Auswahl je Gericht: Milchsorte frei wählbar, Egg Drop mit genau einem Top
   assert.equal((await bestellen('Cappuccino', ['Milch: Hafermilch', 'Milch: Kokosmilch'])).fehler, 'ungueltig');
   assert.equal((await bestellen('Espresso', ['Milch: Hafermilch'])).fehler, 'artikel');
   assert.equal((await bestellen('Cappuccino', ['Milch: Sojamilch'])).fehler, 'artikel');
-  // Egg Drop: Topping und Soße sind Pflicht, je genau eins, beides inklusive
+  // Egg Drop: Topping und Soße sind Pflicht, je genau eins; mit Avocado 10,90 €, jedes andere Topping +2,00 €
   assert.equal((await bestellen('Nanni Egg Drop', [])).fehler, 'ungueltig');
   assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Sucuk'])).fehler, 'ungueltig');
   assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Sucuk', 'Topping: Bacon', 'Soße: Trüffelcreme'])).fehler, 'ungueltig');
   const egg = await bestellen('Nanni Egg Drop', ['Topping: Sucuk', 'Soße: Trüffelcreme']);
   assert.equal(egg.ok, true);
-  assert.equal(egg.summe_cent, 1090);
+  assert.equal(egg.summe_cent, 1090 + 200);
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Nur Avocado', 'Soße: Sriracha-Mayo'])).summe_cent, 1090);
   // Die Auswahl gilt nur für dieses Gericht, nicht für andere Shokupans
   assert.equal((await bestellen('Burrata Italia', ['Topping: Sucuk'])).fehler, 'artikel');
   // Kleine Pommes: genau ein Dip, inklusive
@@ -601,8 +603,15 @@ test('Stullen: Avocado Garden mit genau einer Ei-Wahl, Trüffelstulle 15,50 €'
   assert.equal((await bestellen('Classy Berry Pancakes', ['Vegan & glutenfrei'])).summe_cent, 1190 + 100);
   assert.equal((await bestellen('Süßkartoffel-Pancakes Apple Lotus', ['Vegan & glutenfrei'])).fehler, 'artikel');
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
-  // Gestrichen: Rührei Genuss und die Bagels außer Lachs, Tofu und Sucuk
-  for (const weg of ['Rührei Genuss', 'Egg Bagel', 'Avocado & Poached Egg']) assert.equal((await bestellen(weg, [])).fehler, 'artikel');
+  // Bueno Berry: nicht vegan, nur der Teig ist wählbar vegan & glutenfrei
+  assert.equal((await bestellen('Bueno Berry Pancakes', ['Veganer & glutenfreier Teig'])).summe_cent, 1190 + 100);
+  // Wieder da: Rührei Genuss 8,50 €; neu: Turkish Eggs 12,90 €
+  assert.equal((await bestellen('Rührei Genuss', [])).summe_cent, 850);
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  assert.equal((await bestellen('Turkish Eggs – Çılbır', [])).summe_cent, 1290);
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  // Gestrichen: Oreo-Waffel und die Bagels außer Lachs, Tofu und Sucuk
+  for (const weg of ['Oreo Berry Banana', 'Egg Bagel', 'Avocado & Poached Egg']) assert.equal((await bestellen(weg, [])).fehler, 'artikel');
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
 });
 

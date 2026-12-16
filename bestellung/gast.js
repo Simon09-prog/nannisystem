@@ -266,7 +266,9 @@
       // Normaler Preis des Getränks aus der Karte: wird durchgestrichen gezeigt, gezahlt wird 0 €
       const normalPreis = name => +document.querySelector(`.mi[data-n="${CSS.escape(name)}"]`)?.dataset.p || 0;
       for (const [gruppe, optionen] of gruppen) {
-        b.inhalt.append(h('h4', {}, gruppe === 'Milch' || FREIWILLIG[gruppe] ? gruppe : gruppe + ' inklusive'), h('ul', { class: 'nb-extras' },
+        // Kostet eine Wahl der Gruppe etwas (z. B. Topping beim Egg Drop +2 €), steht nur der Gruppenname da
+        const kostet = optionen.some(k => k.x && k.x.cent);
+        b.inhalt.append(h('h4', {}, gruppe === 'Milch' || FREIWILLIG[gruppe] || kostet ? gruppe : gruppe + ' inklusive'), h('ul', { class: 'nb-extras' },
           optionen.map(k => {
             const normal = gruppe === 'Getränk' && normalPreis(k.wert);
             return h('li', {}, h('label', {}, k.feld, h('span', {}, k.wert),

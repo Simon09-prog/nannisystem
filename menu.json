@@ -103,36 +103,20 @@
       "notes": ["„Zurück zu den Quellen“ ist natürliches Mineralwasser aus ursprünglichen, geschützten Quellen in Deutschland."]
     },
     {
-      "id": "stullen", "name": "Loaded Sourdough Stullen", "short": "Stullen", "sub": "Groß, üppig belegt, auf geröstetem Sauerteig", "img": "bilder/stulle-truffle.webp", "offen": true,
-      "fotos": [
-        {"src": "bilder/stulle-truffle.webp", "titel": "Truffle Mushroom Scramble", "alt": "Sauerteigstulle mit Rührei, Champignon-Rahmsoße, gehobeltem Trüffel, Wildkräutern und Pickled Onions"},
-        {"src": "bilder/stulle-avocado.webp", "titel": "Avocado Garden", "alt": "Sauerteigstulle mit Avocado Mash, pochierten Eiern, Tomaten, Wildkräutern und Pickled Onions"}
-      ],
-      "callout": {"title": "Nanni’s Homemade Vegan Scramble 🌱", "text": "Unser hausgemachtes veganes Rührei auf Kichererbsenbasis, verfeinert mit ausgewählten Gewürzen – nach eigener Rezeptur."},
-      "items": [
-        {"name": "Truffle Mushroom Scramble", "price": "15,50", "desc": "Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, veganes Reibetopping, Wildkräuter und Pickled Onions.", "tags": ["veggie"], "badge": "Nanni’s Signature"},
-        {"name": "Avocado Garden", "price": "13,90", "desc": "Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.", "tags": ["veggie", "vegan-opt"], "wahl": {"Ei": ["Pochierte Eier", "Rührei", "Veganes Rührei"]}},
-        {"name": "Vegan Scramble Garden", "price": "13,90", "desc": "Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.", "tags": ["vegan"]}
-      ]
-    },
-    {
-      "id": "lunchdeal", "name": "Nanni Lunch Deal", "short": "Lunch Deal", "sub": "Mo–Mi und Fr 11:30–14:30 Uhr inkl. Getränk deiner Wahl, sonst ohne Getränk", "img": "bilder/knusper-roesti.webp",
-      "items": [
-        {"name": "Apfel-Brie-Grilltoast", "price": "13,90", "tags": ["veggie"], "desc": "Knusprig getoastet, gefüllt mit Apfel, Brie und Feigensenf. Dazu Preiselbeersoße, eine kleine Portion Pommes und Salat mit Granatapfelkernen und Walnüssen, abgerundet mit Apfel-Senf-Vinaigrette."},
-        {"name": "Winterburger Goat", "price": "14,90", "tags": ["veggie"], "desc": "Brioche Bun mit Preiselbeersoße und Honig-Senf-Sauce, belegt mit Baby-Leaf-Mix, karamellisiertem Ziegenkäse, Apfel und Avocado. Dazu Pommes mit Kräuterquark."},
-        {"name": "Vegane Schupfnudelpfanne", "price": "12,90", "tags": ["vegan"], "desc": "Gebratene Kartoffel-Schupfnudeln mit Champignons in cremiger pflanzlicher Rahmsauce."},
-        {"name": "Nannis Knusper-Rösti", "price": "13,90", "tags": ["veggie"], "desc": "Kartoffelrösti mit Kräuterquark, Spiegelei, Kürbiskernen und Beilagensalat."}
-      ],
-      "extras": [{"title": "Getränk inklusive (eins auswählen)", "items": [["Getränk: Café Crema", "0,00"], ["Getränk: Americano", "0,00"], ["Getränk: Espresso", "0,00"], ["Getränk: Espresso Doppio", "0,00"], ["Getränk: Espresso Macchiato", "0,00"], ["Getränk: Cappuccino", "0,00"], ["Getränk: Flat White", "0,00"], ["Getränk: Milchkaffee", "0,00"], ["Getränk: Latte Macchiato", "0,00"], ["Getränk: Earl Grey", "0,00"], ["Getränk: Jasmin-Grüntee", "0,00"], ["Getränk: Früchtetee Waldbeere", "0,00"], ["Getränk: Frischer Minztee", "0,00"], ["Getränk: Frischer Ingwer-Zitronentee", "0,00"], ["Getränk: Pfirsich-Limo", "0,00"], ["Getränk: Zitronen-Minze-Holunder-Limo", "0,00"], ["Getränk: Himbeer-Minze-Holunder-Limo", "0,00"], ["Getränk: Maracuja-Limette-Limo", "0,00"]]}],
-      "notes": ["Mo–Mi und Fr von 11:30 bis 14:30 Uhr ist ein Getränk deiner Wahl im Preis enthalten: Kaffee, Tee oder eine hausgemachte Limo. Beim Bestellen am Handy wählt ihr es direkt mit aus.", "Zu allen anderen Zeiten gibt es die Gerichte zum selben Preis, aber ohne Getränk."]
-    },
-    {
       "id": "fruehstueck", "name": "Good Morning, Nanni", "short": "Frühstück", "sub": "Mit Eiern aus ökologischer Haltung",
       "items": [
-        {"name": "Omelett-Bar", "price": "8,90", "desc": "Frisch zubereitetes Omelett mit Brot – verfeinere dein Omelett mit den Extras unten.", "tags": ["veggie"]},
-        {"name": "Nannis Brunch-Favourite", "price": "15,50", "desc": "Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, Soja-Vanillecreme und Bio-Ahornsirup. Auch vegan erhältlich.", "tags": ["veggie", "vegan-opt"]}
+        {"name": "Omelett-Bar", "price": "8,90", "desc": "Frisch zubereitetes Omelett mit Brot – verfeinere es mit den Extras unten.", "tags": ["veggie"]},
+        {"name": "Rührei Genuss", "price": "8,50", "desc": "Cremiges Rührei und geröstetes Sauerteigbrot – verfeinere es mit den Extras unten.", "tags": ["veggie", "vegan-opt"]}
       ],
-      "extras": [{"title": "Omelett-Extras", "items": [["Tomaten", "0,80"], ["Rote Zwiebeln", "0,80"], ["Rucola", "0,80"], ["Käse", "1,50"], ["Avocado", "2,00"], ["Sucuk", "2,00"], ["Bacon", "2,50"], ["Halloumi", "2,50"], ["Lachs", "2,50"]]}],
+      "extras": [{"title": "Extras für Omelett & Rührei", "items": [["Tomaten", "0,80"], ["Rote Zwiebeln", "0,80"], ["Rucola", "0,80"], ["Käse", "1,50"], ["Avocado", "2,00"], ["Sucuk", "2,00"], ["Bacon", "2,50"], ["Halloumi", "2,50"], ["Lachs", "2,50"]]}],
+      "addons": true
+    },
+    {
+      "id": "brunch", "name": "Brunch Highlights", "short": "Brunch", "sub": "Für den großen Hunger am Morgen",
+      "items": [
+        {"name": "Turkish Eggs – Çılbır", "price": "12,90", "desc": "Türkischer Brunch-Klassiker mit samtigem Knoblauchjoghurt, zwei pochierten Eiern, aromatischer Paprikabutter und frischem Dill. Serviert mit geröstetem Sauerteigbrot.", "tags": ["veggie"], "badge": "Neu"},
+        {"name": "Nannis Brunch-Favourite", "price": "15,50", "desc": "Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, cremiger Skyr-Vanillecreme und Bio-Ahornsirup. Auch vegan erhältlich, dann mit Soja-Vanillecreme.", "tags": ["veggie", "vegan-opt"]}
+      ],
       "addons": true
     },
     {
@@ -149,7 +133,7 @@
       "id": "shokupan", "name": "Shokupan Sandwiches", "short": "Shokupan", "sub": "Frisch gebacken, liebevoll belegt und knusprig getoastet", "img": "bilder/club-sandwich.webp",
       "callout": {"title": "Shokupan. New. Fresh. Urban.", "text": "Unser Egg Drop Sandwich wird mit japanischem Milchbrot zubereitet – besonders soft und fluffig, mit feiner, brioche-ähnlicher Note. Goldig getoastet und frisch belegt wird es bei uns zum modernen Brunch- und Lunch-Sandwich."},
       "items": [
-        {"name": "Nanni Egg Drop", "price": "10,90", "desc": "Goldbraun getoastet mit Topping deiner Wahl, Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Topping: Bacon, Sucuk, Lachs oder Tofu. Sauce: Trüffelcreme oder Sriracha-Mayo.", "tags": ["veggie"], "wahl": {"Topping": ["Bacon", "Sucuk", "Lachs", "Tofu"], "Soße": ["Trüffelcreme", "Sriracha-Mayo"]}},
+        {"name": "Nanni Egg Drop", "price": "10,90", "desc": "Goldbraun getoastet mit Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Sauce: Trüffelcreme oder Sriracha-Mayo. Mit Topping deiner Wahl (+2,00 €): Bacon, Sucuk, Lachs oder Tofu.", "tags": ["veggie"], "wahl": {"Soße": ["Trüffelcreme", "Sriracha-Mayo"]}, "aufpreis": [["Topping: Nur Avocado", "0,00"], ["Topping: Bacon", "2,00"], ["Topping: Sucuk", "2,00"], ["Topping: Lachs", "2,00"], ["Topping: Tofu", "2,00"]]},
         {"name": "Halloumi-Honey Drop", "price": "12,90", "desc": "Toskanacreme, Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.", "tags": ["veggie", "scharf"]},
         {"name": "Pastrami New York Style Drop", "price": "13,90", "desc": "Frischkäse, Rucola, Tomaten, Pastrami, Cornichons und Käse-Melt, Dattel-Senf-Dressing und Balsamico."},
         {"name": "Kleine Süßkartoffel-Pommes + Dip", "price": "3,90", "desc": "Zu deinem Shokupan. Dip: Kräuterquark, Sriracha, vegane Mayo, Trüffelmayo oder Ketchup.", "wahl": {"Dip": ["Kräuterquark", "Sriracha", "Vegane Mayo", "Trüffelmayo", "Ketchup"]}}
@@ -179,9 +163,16 @@
       "addons": true
     },
     {
-      "id": "pommes", "name": "Süßkartoffel-Pommes", "short": "Pommes", "sub": "Knusprig, mit Dip deiner Wahl", "img": "bilder/suesskartoffel-pommes.webp",
+      "id": "stullen", "name": "Loaded Sourdough Stullen", "short": "Stullen", "sub": "Groß, üppig belegt, auf geröstetem Sauerteig", "img": "bilder/stulle-truffle.webp", "offen": true,
+      "fotos": [
+        {"src": "bilder/stulle-truffle.webp", "titel": "Truffle Mushroom Scramble", "alt": "Sauerteigstulle mit Rührei, Champignon-Rahmsoße, gehobeltem Trüffel, Wildkräutern und Pickled Onions"},
+        {"src": "bilder/stulle-avocado.webp", "titel": "Avocado Garden", "alt": "Sauerteigstulle mit Avocado Mash, pochierten Eiern, Tomaten, Wildkräutern und Pickled Onions"}
+      ],
+      "callout": {"title": "Nanni’s Homemade Vegan Scramble 🌱", "text": "Unser hausgemachtes veganes Rührei auf Kichererbsenbasis, verfeinert mit ausgewählten Gewürzen – nach eigener Rezeptur."},
       "items": [
-        {"name": "Süßkartoffel-Pommes mit Dip", "price": "6,90", "desc": "Dip deiner Wahl: Kräuterquark, Sriracha, vegane Mayo, Trüffelmayo oder Ketchup.", "tags": ["vegan"], "wahl": {"Dip": ["Kräuterquark", "Sriracha", "Vegane Mayo", "Trüffelmayo", "Ketchup"]}}
+        {"name": "Truffle Mushroom Scramble", "price": "15,50", "desc": "Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, veganes Reibetopping, Wildkräuter und Pickled Onions.", "tags": ["veggie"], "badge": "Nanni’s Signature"},
+        {"name": "Avocado Garden", "price": "13,90", "desc": "Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.", "tags": ["veggie", "vegan-opt"], "wahl": {"Ei": ["Pochierte Eier", "Rührei", "Veganes Rührei"]}},
+        {"name": "Vegan Scramble Garden", "price": "13,90", "desc": "Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.", "tags": ["vegan"]}
       ]
     },
     {
@@ -191,12 +182,12 @@
           {"name": "Classic French Toast", "price": "12,50", "desc": "Goldbraun gebraten, serviert mit hausgemachter Vanille-Mascarpone-Creme, Beerenkompott, frischen Beeren, karamellisierter Banane, Bio-Ahornsirup und Brownie-Crumble.", "tags": ["veggie"]}
         ] },
         { "title": "Fluffy Pancakes", "items": [
-          {"name": "Classy Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, cremiger Soja-Vanillecreme und Bio-Ahornsirup.", "tags": ["veggie", "vegan-opt"], "aufpreis": [["Vegan & glutenfrei", "1,00"]]},
-          {"name": "Bueno Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, Bueno Crumble und Bueno-Sauce.", "tags": ["veggie", "vegan-opt"], "aufpreis": [["Vegan & glutenfrei", "1,00"]]},
-          {"name": "Banana Almond Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Banane, Granola, Mandelmus und Ahornsirup.", "tags": ["veggie", "vegan-opt"], "badge": "Neu", "aufpreis": [["Vegan & glutenfrei", "1,00"]]}
+          {"name": "Classy Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, cremiger Skyr-Vanillecreme und Bio-Ahornsirup. Vegan mit Soja-Vanillecreme.", "tags": ["veggie", "vegan-opt"], "aufpreis": [["Vegan & glutenfrei", "1,00"]]},
+          {"name": "Bueno Berry Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Beeren, Bueno Crumble und Bueno-Sauce. Die Toppings sind nicht vegan.", "tags": ["veggie"], "aufpreis": [["Veganer & glutenfreier Teig", "1,00"]]},
+          {"name": "Banana Almond Pancakes", "price": "11,90", "desc": "Goldbraun gebackene Pancakes mit Banane, Granola, Mandelmus und Ahornsirup. Auch vegan & glutenfrei (+1,00 €).", "tags": ["veggie", "vegan-opt"], "badge": "Neu", "aufpreis": [["Vegan & glutenfrei", "1,00"]]}
         ] }
       ],
-      "notes": ["Alle Fluffy Pancakes gibt es alternativ vegan & glutenfrei (+1,00 €). Beim Bestellen am Handy einfach ankreuzen."]
+      "notes": ["Alle Fluffy Pancakes gibt es mit veganem & glutenfreiem Teig (+1,00 €). Beim Bestellen am Handy einfach ankreuzen. Bei den Bueno Berry Pancakes sind die Toppings nicht vegan."]
     },
     {
       "id": "waffeln", "name": "Nannis Waffel Specials", "short": "Waffeln", "sub": "Hausgemacht und vegan · immer ab 12 Uhr", "img": "bilder/waffel-kirsch.webp",
@@ -207,11 +198,27 @@
         {"name": "White Bueno Crunch", "price": "7,90", "desc": "Weiße Schokosauce, Bueno-Sauce, gemahlene Haselnüsse und Bueno-Crunch."},
         {"name": "Heiße Liebe", "price": "6,50", "tags": ["vegan"], "desc": "Heiße Kirschen."},
         {"name": "Kirschtraum", "price": "7,90", "desc": "Heiße Kirschen und hausgemachte Mascarpone-Creme."},
-        {"name": "Oreo Berry Banana", "price": "7,50", "desc": "Oreo-Crunch, Banane und Erdbeersauce."},
         {"name": "Fruchttraum", "price": "8,90", "tags": ["vegan"], "desc": "Bunte Früchte und Erdbeersauce."}
       ],
       "notes": ["Unser Waffelteig ist nicht glutenfrei."],
       "extras": [{"title": "Waffel-Extras", "items": [["Veganes Vanilleeis", "1,20"], ["Sahne", "0,80"], ["Ahornsirup", "1,00"]]}]
+    },
+    {
+      "id": "lunchdeal", "name": "Nanni Lunch Deal", "short": "Lunch Deal", "sub": "Mo–Mi und Fr 11:30–14:30 Uhr inkl. Getränk deiner Wahl, sonst ohne Getränk", "img": "bilder/knusper-roesti.webp",
+      "items": [
+        {"name": "Apfel-Brie-Grilltoast", "price": "13,90", "tags": ["veggie"], "desc": "Knusprig getoastet, gefüllt mit Apfel, Brie und Feigensenf. Dazu Preiselbeersoße, eine kleine Portion Pommes und Salat mit Granatapfelkernen und Walnüssen, abgerundet mit Apfel-Senf-Vinaigrette."},
+        {"name": "Winterburger Goat", "price": "14,90", "tags": ["veggie"], "desc": "Brioche Bun mit Preiselbeersoße und Honig-Senf-Sauce, belegt mit Baby-Leaf-Mix, karamellisiertem Ziegenkäse, Apfel und Avocado. Dazu Pommes mit Kräuterquark."},
+        {"name": "Vegane Schupfnudelpfanne", "price": "12,90", "tags": ["vegan"], "desc": "Gebratene Kartoffel-Schupfnudeln mit Champignons in cremiger pflanzlicher Rahmsauce."},
+        {"name": "Nannis Knusper-Rösti", "price": "13,90", "tags": ["veggie"], "desc": "Kartoffelrösti mit Kräuterquark, Spiegelei, Kürbiskernen und Beilagensalat."}
+      ],
+      "extras": [{"title": "Getränk inklusive (eins auswählen)", "items": [["Getränk: Café Crema", "0,00"], ["Getränk: Americano", "0,00"], ["Getränk: Espresso", "0,00"], ["Getränk: Espresso Doppio", "0,00"], ["Getränk: Espresso Macchiato", "0,00"], ["Getränk: Cappuccino", "0,00"], ["Getränk: Flat White", "0,00"], ["Getränk: Milchkaffee", "0,00"], ["Getränk: Latte Macchiato", "0,00"], ["Getränk: Earl Grey", "0,00"], ["Getränk: Jasmin-Grüntee", "0,00"], ["Getränk: Früchtetee Waldbeere", "0,00"], ["Getränk: Frischer Minztee", "0,00"], ["Getränk: Frischer Ingwer-Zitronentee", "0,00"], ["Getränk: Pfirsich-Limo", "0,00"], ["Getränk: Zitronen-Minze-Holunder-Limo", "0,00"], ["Getränk: Himbeer-Minze-Holunder-Limo", "0,00"], ["Getränk: Maracuja-Limette-Limo", "0,00"]]}],
+      "notes": ["Mo–Mi und Fr von 11:30 bis 14:30 Uhr ist ein Getränk deiner Wahl im Preis enthalten: Kaffee, Tee oder eine hausgemachte Limo. Beim Bestellen am Handy wählt ihr es direkt mit aus.", "Zu allen anderen Zeiten gibt es die Gerichte zum selben Preis, aber ohne Getränk."]
+    },
+    {
+      "id": "pommes", "name": "Süßkartoffel-Pommes", "short": "Pommes", "sub": "Knusprig, mit Dip deiner Wahl", "img": "bilder/suesskartoffel-pommes.webp",
+      "items": [
+        {"name": "Süßkartoffel-Pommes mit Dip", "price": "6,90", "desc": "Dip deiner Wahl: Kräuterquark, Sriracha, vegane Mayo, Trüffelmayo oder Ketchup.", "tags": ["vegan"], "wahl": {"Dip": ["Kräuterquark", "Sriracha", "Vegane Mayo", "Trüffelmayo", "Ketchup"]}}
+      ]
     }
   ]
 }

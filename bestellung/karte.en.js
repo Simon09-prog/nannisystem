@@ -402,5 +402,25 @@ window.NANNI_EN = {
   'Alle Fluffy Pancakes gibt es alternativ vegan & glutenfrei (+1,00 €). Beim Bestellen am Handy einfach ankreuzen.': 'All fluffy pancakes are also available vegan & gluten-free (+€1.00). Just tick the box when ordering on your phone.',
   'Sriracha': 'Sriracha', 'Kräuterquark': 'Herb quark', 'Trüffelmayo': 'Truffle mayo',
   'Vegane Mayo': 'Vegan mayo',
-  'Ketchup': 'Ketchup'
+  'Ketchup': 'Ketchup',
+  // Dezember 2026: Valerias Kartenänderungen
+  'Brunch Highlights': 'Brunch Highlights', 'Brunch': 'Brunch',
+  'Für den großen Hunger am Morgen': 'For a big appetite in the morning',
+  'Turkish Eggs – Çılbır': 'Turkish Eggs – Çılbır',
+  'Türkischer Brunch-Klassiker mit samtigem Knoblauchjoghurt, zwei pochierten Eiern, aromatischer Paprikabutter und frischem Dill. Serviert mit geröstetem Sauerteigbrot.':
+    'Turkish brunch classic with velvety garlic yoghurt, two poached eggs, aromatic paprika butter and fresh dill. Served with toasted sourdough bread.',
+  'Cremiges Rührei auf geröstetem Sauerteigbrot mit Frischkäse, Wildkräutern, Avocado, Tomaten, Pickled Onions und Granatapfelkernen. Dazu zwei fluffige Pancakes mit Beeren, cremiger Skyr-Vanillecreme und Bio-Ahornsirup. Auch vegan erhältlich, dann mit Soja-Vanillecreme.':
+    'Creamy scrambled eggs on toasted sourdough with cream cheese, wild herbs, avocado, tomatoes, pickled onions and pomegranate seeds. With two fluffy pancakes, berries, creamy skyr vanilla cream and organic maple syrup. Also available vegan, then with soy vanilla cream.',
+  'Frisch zubereitetes Omelett mit Brot – verfeinere es mit den Extras unten.': 'Freshly made omelette with bread – customise it with the extras below.',
+  'Cremiges Rührei und geröstetes Sauerteigbrot – verfeinere es mit den Extras unten.': 'Creamy scrambled eggs and toasted sourdough bread – customise it with the extras below.',
+  'Extras für Omelett & Rührei': 'Extras for omelette & scrambled eggs',
+  'Goldbraun getoastet mit Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Sauce: Trüffelcreme oder Sriracha-Mayo. Mit Topping deiner Wahl (+2,00 €): Bacon, Sucuk, Lachs oder Tofu.':
+    'Toasted golden brown with melted cheddar, fluffy, creamy scrambled eggs and avocado, finished with homemade sweet cream mustard. Sauce: truffle cream or sriracha mayo. With a topping of your choice (+€2.00): bacon, sucuk, salmon or tofu.',
+  'Topping': 'Topping', 'Nur Avocado': 'Avocado only',
+  'Goldbraun gebackene Pancakes mit Beeren, cremiger Skyr-Vanillecreme und Bio-Ahornsirup. Vegan mit Soja-Vanillecreme.': 'Golden pancakes with berries, creamy skyr vanilla cream and organic maple syrup. Vegan with soy vanilla cream.',
+  'Goldbraun gebackene Pancakes mit Beeren, Bueno Crumble und Bueno-Sauce. Die Toppings sind nicht vegan.': 'Golden pancakes with berries, Bueno crumble and Bueno sauce. The toppings are not vegan.',
+  'Goldbraun gebackene Pancakes mit Banane, Granola, Mandelmus und Ahornsirup. Auch vegan & glutenfrei (+1,00 €).': 'Golden pancakes with banana, granola, almond butter and maple syrup. Also available vegan & gluten-free (+€1.00).',
+  'Veganer & glutenfreier Teig': 'Vegan & gluten-free batter',
+  'Alle Fluffy Pancakes gibt es mit veganem & glutenfreiem Teig (+1,00 €). Beim Bestellen am Handy einfach ankreuzen. Bei den Bueno Berry Pancakes sind die Toppings nicht vegan.':
+    'All fluffy pancakes are available with vegan & gluten-free batter (+€1.00). Just tick the box when ordering on your phone. The toppings on the Bueno Berry Pancakes are not vegan.'
 };
