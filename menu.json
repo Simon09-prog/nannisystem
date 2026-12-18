@@ -80,8 +80,7 @@
       "id": "fresh", "name": "Nannis Fresh Bar", "short": "Fresh Bar", "sub": "Frisch gepresste Säfte und Smoothies", "img": "bilder/cheesecake-limo.webp",
       "groups": [
         { "title": "Frisch gepresst", "items": [
-          {"name": "Frisch gepresster Orangensaft", "price": "6,90", "desc": "Frisch gepresst und ohne Zusätze."},
-          {"name": "Beet & Juice", "price": "6,50", "desc": "Frisch gepresster Mix aus Roter Bete, Apfel, Möhre, Ingwer, Zitrone und frischem Orangensaft – fruchtig und leicht würzig."}
+          {"name": "Frisch gepresster Orangensaft", "price": "6,90", "desc": "Frisch gepresst und ohne Zusätze."}
         ] },
         { "title": "Smoothies", "items": [
           {"name": "Berry Banana", "price": "6,90", "desc": "Beerenmix, Banane, Apfel und Orange – fruchtig, cremig und harmonisch."},
@@ -97,10 +96,9 @@
         {"name": "fritz-kola super zero 0,2 l", "price": "3,30"},
         {"name": "fritz-limo Apfel-Kirsch-Holunder 0,2 l", "price": "3,30"},
         {"name": "fritz-spritz Bio-Rhabarberschorle 0,2 l", "price": "3,30"},
-        {"name": "Zurück zu den Quellen, still 0,33 l", "price": "3,50"},
-        {"name": "Zurück zu den Quellen, sprudelnd 0,33 l", "price": "3,50"}
-      ],
-      "notes": ["„Zurück zu den Quellen“ ist natürliches Mineralwasser aus ursprünglichen, geschützten Quellen in Deutschland."]
+        {"name": "Wasser still 0,33 l", "price": "3,50"},
+        {"name": "Wasser Sprudel 0,33 l", "price": "3,50"}
+      ]
     },
     {
       "id": "fruehstueck", "name": "Good Morning, Nanni", "short": "Frühstück", "sub": "Mit Eiern aus ökologischer Haltung",

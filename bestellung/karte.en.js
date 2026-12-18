@@ -78,8 +78,8 @@ window.NANNI_EN = {
   'fritz-limo Apfel-Kirsch-Holunder 0,2 l': 'fritz-limo apple, cherry & elderberry 0.2 l',
   'fritz-spritz Bio-Rhabarberschorle 0,2 l': 'fritz-spritz organic rhubarb spritzer 0.2 l',
   'fritz-kola 0,2 l': 'fritz-kola 0.2 l', 'fritz-kola super zero 0,2 l': 'fritz-kola super zero 0.2 l',
-  'Zurück zu den Quellen, still 0,33 l': 'Zurück zu den Quellen, still water 0.33 l',
-  'Zurück zu den Quellen, sprudelnd 0,33 l': 'Zurück zu den Quellen, sparkling water 0.33 l',
+  'Wasser still 0,33 l': 'Still water 0.33 l',
+  'Wasser Sprudel 0,33 l': 'Sparkling water 0.33 l',
   '„Zurück zu den Quellen“ ist natürliches Mineralwasser aus ursprünglichen, geschützten Quellen in Deutschland.':
     '“Zurück zu den Quellen” is natural mineral water from pristine, protected springs in Germany.',
 
