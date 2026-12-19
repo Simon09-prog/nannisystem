@@ -98,7 +98,7 @@ h1, h2, p { margin: 0; }
 .posten li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--line); }
 .posten .menge { min-width: 2.1em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .posten .name { flex: 1; font-weight: 500; overflow-wrap: anywhere; }
-.posten .extra { display: block; font-weight: 400; font-size: .92rem; color: var(--sage-deep); }
+.posten .extra { display: block; font-weight: 600; font-size: .95rem; color: #b3261e; }   /* Extras rot, gut sichtbar an Theke und Küche */
 .posten .wunsch { display: block; width: fit-content; margin-top: 3px; padding: 2px 8px; border-radius: 8px; background: var(--blush-soft); color: #7c3138; font-weight: 400; font-size: .92rem; }
 .fuss { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: .93rem; font-variant-numeric: tabular-nums; }
 .knoepfe { display: flex; gap: 8px; margin-top: 12px; }

@@ -113,8 +113,8 @@ window.NANNI_EN = {
     'Our egg drop sandwich is made with Japanese milk bread – extra soft and fluffy with a delicate, brioche-like note. Toasted golden and freshly filled, it becomes our modern brunch and lunch sandwich.',
   'Goldbraun getoastet mit Topping deiner Wahl, Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Topping: Bacon, Sucuk, Lachs oder Tofu. Sauce: Trüffelcreme oder Sriracha-Mayo.':
     'Toasted golden brown with a topping of your choice, melted cheddar, fluffy, creamy scrambled eggs and avocado, finished with homemade sweet cream mustard. Topping: bacon, sucuk, salmon or tofu. Sauce: truffle cream or sriracha mayo.',
-  'Toskanacreme, Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.':
-    'Tuscan cream, rocket, halloumi, tomatoes, honey, pumpkin seeds, chilli and pomegranate drizzle.',
+  'Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.':
+    'Rocket, halloumi, tomatoes, honey, pumpkin seeds, chilli and pomegranate drizzle.',
   'Frischkäse, Rucola, Tomaten, Pastrami, Cornichons und Käse-Melt, Dattel-Senf-Dressing und Balsamico.':
     'Cream cheese, rocket, tomatoes, pastrami, gherkins and melted cheese, date mustard dressing and balsamic.',
   'Pesto, Rucola, Tomaten, Burrata, geröstete Pinienkerne, Olivenöl und Balsamico-Drizzle.':

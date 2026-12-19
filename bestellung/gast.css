@@ -48,10 +48,6 @@ button.nb-tisch span { text-decoration: underline; text-underline-offset: 3px; }
 .nb-extras input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--sage-deep); }
 .nb-extras span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .nb-extras em { flex: none; white-space: nowrap; font-style: normal; color: var(--sage-deep); font-variant-numeric: tabular-nums; }
-/* Extras mit Aufpreis in Rot */
-.nb-blatt h4.nb-rot, .nb-extras.nb-rot span, .nb-extras.nb-rot em { color: #a8321f; }
-.nb-extras.nb-rot em { font-weight: 600; }
-.nb-extras.nb-rot input { accent-color: #a8321f; }
 
 /* Knöpfe */
 .nb-knopf { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--sage-deep); color: #fff; font: 500 1.02rem/1 var(--sans); cursor: pointer; font-variant-numeric: tabular-nums; }
