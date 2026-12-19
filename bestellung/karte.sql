@@ -57,7 +57,7 @@ insert into artikel (name, kategorie, preis_cent, getraenk, beschreibung) values
   ('Apfel Crunch Porridge', 'bowls', 1050, false, 'Warmes, cremiges Porridge mit Apfelkompott und Apfelstücken, Granola, gemahlenen Haselnüssen, Kokosflocken und Zimt – verfeinert mit einem Hauch Lotus Swirl.'),
   ('Cherry Porridge', 'bowls', 1090, false, 'Warmes, cremiges Porridge mit heißen Kirschen, hausgemachtem Kokos-Chia-Pudding, Erdnussmus, Banane, Trauben und Granola.'),
   ('Nanni Egg Drop', 'shokupan', 1090, false, 'Goldbraun getoastet mit Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Sauce: Trüffelcreme oder Sriracha-Mayo. Mit Topping deiner Wahl (+2,00 €): Bacon, Sucuk, Lachs oder Tofu.'),
-  ('Halloumi-Honey Drop', 'shokupan', 1290, false, 'Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.'),
+  ('Halloumi-Honey Drop', 'shokupan', 1290, false, 'Avocado-Mash, Rucola, Halloumi, Tomaten, Honig, Kürbiskerne, Chili und Granatapfel-Drizzle.'),
   ('Pastrami New York Style Drop', 'shokupan', 1390, false, 'Frischkäse, Rucola, Tomaten, Pastrami, Cornichons und Käse-Melt, Dattel-Senf-Dressing und Balsamico.'),
   ('Kleine Süßkartoffel-Pommes + Dip', 'shokupan', 390, false, 'Zu deinem Shokupan. Dip: Kräuterquark, Sriracha, vegane Mayo, Trüffelmayo oder Ketchup.'),
   ('Süßkartoffel-Pancakes mit Halloumi', 'pancakes', 1290, false, 'Belegt mit Rucola, Tomaten, Halloumi, Chiliflocken, Kürbiskernen, Granatapfel-Sirup und Honig.'),
