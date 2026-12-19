@@ -1,7 +1,7 @@
 {
   "stand": "November 2026",
   "hinweis": "Nach der gedruckten Karte im Café (Ringbuch) und den losen Blättern vom November 2026: Waffel Specials, Süßkartoffel-Pancakes „Heute für euch“ und Nanni Lunch Deal. Wo sich Ringbuch und lose Blätter widersprechen, gelten die losen Blätter.",
-  "addons": [["Pochiertes Ei", "1,50"], ["Avocado", "2,00"], ["Sucuk", "2,00"], ["Halloumi", "2,50"], ["Lachs", "2,50"], ["Veganer Lachs", "2,80"], ["Pastrami", "2,80"], ["Bacon", "2,50"], ["Burrata", "4,50"]],
+  "addons": [["Pochiertes Ei", "1,50"], ["Avocado", "2,00"], ["Sucuk", "2,00"], ["Halloumi", "2,50"], ["Lachs", "2,50"], ["Veganer Lachs", "2,80"], ["Pastrami", "2,80"], ["Bacon", "2,50"]],
   "kategorien": [
     {
       "id": "kaffee", "name": "Kaffee", "sub": "Regional geröstet, mit Liebe ausgewählt", "img": "bilder/espresso.webp",

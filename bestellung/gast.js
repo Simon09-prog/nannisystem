@@ -276,7 +276,8 @@
           })));
       }
       if (haken.length) {
-        b.inhalt.append(h('h4', {}, haken.every(k => !k.x.cent) ? 'Inklusive dazu' : 'Extras'), h('ul', { class: 'nb-extras' },
+        const rot = haken.some(k => k.x.cent) ? ' nb-rot' : '';   // Extras mit Aufpreis in Rot, damit man sie gut erkennt
+        b.inhalt.append(h('h4', { class: rot.trim() }, haken.every(k => !k.x.cent) ? 'Inklusive dazu' : 'Extras'), h('ul', { class: 'nb-extras' + rot },
           haken.map(k => h('li', {}, h('label', {}, k.feld, h('span', {}, k.x.name), h('em', {}, preis(k.x)))))));
       }
       const wunsch = h('textarea', { rows: 2, maxlength: 200, placeholder: 'z. B. koffeinfrei, ohne Zwiebeln' });
