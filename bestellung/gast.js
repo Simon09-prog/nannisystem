@@ -83,9 +83,9 @@
     return null;
   }
 
-  // Ein Bestell-Link gilt auf jedem Handy 1,5 Stunden ab dem ersten Öffnen, auch neu Scannen verlängert nicht.
+  // Ein Bestell-Link gilt auf jedem Handy 2 Stunden ab dem ersten Öffnen, auch neu Scannen verlängert nicht.
   // Am nächsten Tag beginnt die Zeit von vorn. (Im privaten Modus merkt sich das Handy nichts, dann gilt jedes Öffnen neu.)
-  const GUELTIG = 1.5 * STUNDE;
+  const GUELTIG = 2 * STUNDE;
   const heute = new Date().toDateString();
   let start = merken.lesen('start', null);
   if (!start || start.tag !== heute) { start = { tag: heute, zeit: Date.now() }; merken.schreiben('start', start); }
