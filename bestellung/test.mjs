@@ -41,7 +41,7 @@ test('Theke: Tische anlegen, doppelte werden abgelehnt', async () => {
 test('Gast: Link-Arten', async () => {
   assert.deepEqual(await rpc('tisch_info', { p_code: 'gibtsnicht' }), { ok: false });
   const fest = await rpc('tisch_info', { p_code: tischCode });
-  assert.deepEqual(fest, { ok: true, wahl: false, aktiv: true, offen: true, lunch: true, kuchen: true, ausverkauft: [], bewertung_url: '', tisch: '1', bereich: 'Drinnen' });
+  assert.deepEqual(fest, { ok: true, wahl: false, aktiv: true, offen: true, lunch: true, kuchen: true, schluss: false, ausverkauft: [], bewertung_url: '', tisch: '1', bereich: 'Drinnen' });
   const laden = await rpc('tisch_info', { p_code: ladenCode });
   assert.equal(laden.wahl, true);
   assert.equal(laden.tische.length, 2);
@@ -585,6 +585,23 @@ test('Kaffee & Kuchen Deal: nur montags 12–18 Uhr bestellbar, sonst nur sichtb
   } finally {
     await s.db.query(vorher);
   }
+});
+
+test('Bestellschluss ab 17:30 Uhr: nichts mehr bestellen, Kellner rufen geht weiter', async () => {
+  await s.db.exec("delete from zugriffe where was = 'bestellen'");
+  const tischCode = (await rpc('theke_tische', { p_key: K })).tische.at(-1).code;
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  const vorher = (await s.db.query("select pg_get_functiondef('_bestellschluss'::regproc) as d")).rows[0].d;
+  await s.db.query("create or replace function _bestellschluss() returns boolean language sql stable as $$ select true $$");
+  try {
+    assert.equal((await rpc('tisch_info', { p_code: tischCode })).schluss, true);
+    const nein = await rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name: 'Espresso', menge: 1, extras: [] }] });
+    assert.equal(nein.fehler, 'bestellschluss');
+    assert.equal((await rpc('kellner_rufen', { p_code: tischCode })).ok, true);
+  } finally {
+    await s.db.query(vorher);
+  }
+  assert.equal((await rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name: 'Espresso', menge: 1, extras: [] }] })).ok, true);
 });
 
 test('Stullen: Avocado Garden mit genau einer Ei-Wahl, Trüffelstulle 15,50 €', async () => {

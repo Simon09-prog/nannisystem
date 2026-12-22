@@ -173,6 +173,14 @@ language sql stable security definer set search_path = public as $$
     and (now() at time zone 'Europe/Berlin')::time between time '12:00' and time '18:00')
 $$;
 
+-- Bestellschluss: ab 17:30 Uhr hat die Küche zu, dann wird gar nichts mehr bestellt (auch keine Getränke).
+-- Kellner rufen und Zahlen gehen weiter, solange das Café geöffnet hat. Bei immer_offen zum Testen nie.
+create or replace function _bestellschluss() returns boolean
+language sql stable security definer set search_path = public as $$
+  select not (select immer_offen from einstellungen)
+    and (now() at time zone 'Europe/Berlin')::time >= time '17:30'
+$$;
+
 -- Namen der Artikel, die heute ausverkauft sind
 create or replace function _ausverkauft() returns jsonb
 language sql stable security definer set search_path = public as $$
@@ -292,13 +300,13 @@ declare e einstellungen; t tische;
 begin
   select * into e from einstellungen;
   if p_code = e.laden_code then
-    return jsonb_build_object('ok', true, 'wahl', true, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tische', coalesce(
+    return jsonb_build_object('ok', true, 'wahl', true, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'schluss', _bestellschluss(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tische', coalesce(
       (select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'bereich', bereich) order by bereich, length(name), name) from tische),
       '[]'::jsonb));
   end if;
   select * into t from tische where code = p_code;
   if not found then return jsonb_build_object('ok', false); end if;
-  return jsonb_build_object('ok', true, 'wahl', false, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tisch', t.name, 'bereich', t.bereich);
+  return jsonb_build_object('ok', true, 'wahl', false, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'schluss', _bestellschluss(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tisch', t.name, 'bereich', t.bereich);
 end $$;
 
 -- Bestellung abschicken. Preise, die der Browser mitschickt, werden ignoriert:
@@ -319,6 +327,7 @@ begin
   if t.id is null then return jsonb_build_object('ok', false, 'fehler', 'tisch'); end if;
   if not e.aktiv then return jsonb_build_object('ok', false, 'fehler', 'pausiert'); end if;
   if not _offen() then return jsonb_build_object('ok', false, 'fehler', 'geschlossen'); end if;
+  if _bestellschluss() then return jsonb_build_object('ok', false, 'fehler', 'bestellschluss'); end if;
   if t.gesperrt_bis > now() then return jsonb_build_object('ok', false, 'fehler', 'gesperrt'); end if;
   -- Bremse: je Anschluss höchstens 40 Bestellungen in 10 Minuten, im ganzen Laden höchstens 150
   if not _bremse('bestellen', 40, 10)

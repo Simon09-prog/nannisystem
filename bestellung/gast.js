@@ -114,8 +114,13 @@
 
   function starten(info) {
     document.head.append(h('link', { rel: 'stylesheet', href: 'bestellung/gast.css?v=21' }));
-    // Bestellt werden kann nur, wenn die Theke es nicht pausiert hat und das Café geöffnet ist
-    const bestellbar = info.aktiv && info.offen !== false;
+    // Bestellt werden kann nur, wenn die Theke es nicht pausiert hat, das Café geöffnet ist und noch kein Bestellschluss ist
+    const bestellbar = info.aktiv && info.offen !== false && !info.schluss;
+    // Ist die Karte um 17:30 Uhr noch offen, lädt sie neu, damit der Hinweis zum Bestellschluss erscheint
+    if (bestellbar) {
+      const schluss = new Date(); schluss.setHours(17, 30, 0, 0);
+      if (schluss > Date.now()) setTimeout(() => location.reload(), schluss - Date.now() + 5000);
+    }
 
     // Öffnet sich die Handy-Tastatur, rückt das Blatt um ihre Höhe nach oben (sonst läge es dahinter)
     if (window.visualViewport) {
@@ -202,7 +207,9 @@
     } else {
       document.querySelector('.k-hero').append(h('p', { class: 'nb-pause' }, info.offen === false
         ? [h('b', {}, 'Wir haben gerade geschlossen.'), ' Bestellen am Handy geht während unserer Öffnungszeiten.']
-        : [h('b', {}, 'Bestellen am Handy ist gerade pausiert.'), ' Bestellt bitte direkt bei uns an der Theke.']));
+        : info.schluss
+          ? [h('b', {}, 'Bestellschluss um 17:30 Uhr.'), ' Unsere Küche hat jetzt Feierabend, darum nehmen wir für heute keine Bestellungen mehr an. Danke, dass ihr bei uns wart – wir freuen uns schon auf euren nächsten Besuch!']
+          : [h('b', {}, 'Bestellen am Handy ist gerade pausiert.'), ' Bestellt bitte direkt bei uns an der Theke.']));
     }
 
     // ---------------------------------------------------------- Bausteine
@@ -380,6 +387,7 @@
           return scheitern({
             pausiert: 'Bestellen am Handy ist gerade pausiert. Bestellt bitte an der Theke.',
             geschlossen: 'Wir haben gerade geschlossen. Bestellen am Handy geht während unserer Öffnungszeiten.',
+            bestellschluss: 'Seit 17:30 Uhr ist Bestellschluss. Unsere Küche hat Feierabend, darum nehmen wir heute keine Bestellungen mehr an. Danke für euren Besuch!',
             gesperrt: 'Von diesem Tisch kann gerade nicht am Handy bestellt werden. Kommt bitte kurz zu uns an die Theke.',
             bremse: 'Gerade kommen sehr viele Bestellungen. Wartet bitte einen Moment oder bestellt direkt an der Theke.',
             zuviele: 'Von eurem Tisch warten schon Bestellungen bei uns. Einen Moment, wir sind gleich so weit.',
