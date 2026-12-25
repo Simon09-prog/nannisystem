@@ -10,7 +10,7 @@ insert into artikel (name, kategorie, preis_cent, getraenk, beschreibung) values
   ('Flat White', 'kaffee', 530, true, ''),
   ('Milchkaffee', 'kaffee', 450, true, ''),
   ('Latte Macchiato', 'kaffee', 450, true, ''),
-  ('Kaffee & Kuchen Deal', 'kaffee', 600, true, 'Ein Stück Kuchen mit Café Crema, Cappuccino oder Latte Macchiato. Anderes Getränk: +1,50 €. Immer montags von 12 bis 18 Uhr.'),
+  ('Kaffee & Kuchen Deal', 'kaffee', 600, true, 'Ein Stück Kuchen mit Café Crema, Cappuccino oder Latte Macchiato. Anderes Getränk (außer Baileys Snow Latte): +1,50 €. Immer montags von 12 bis 18 Uhr.'),
   ('Winter Glühwein', 'winter', 490, true, 'Roter Glühwein mit Orange & Zimt.'),
   ('Baileys Snow Latte', 'winter', 690, true, 'Espresso, Milch, Baileys, Sahne & Schokoraspeln.'),
   ('Biscoff Latte', 'winter', 590, true, 'Espresso, Milch, Lotuscreme, Zimtsirup, Sahne & Kekscrumble.'),

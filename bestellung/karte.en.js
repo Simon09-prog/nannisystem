@@ -35,8 +35,8 @@ window.NANNI_EN = {
   'Unsere Kaffeebohnen werden hier in Osnabrück geröstet und sorgfältig auf den Geschmack abgestimmt, den wir bei NANNI lieben. Vollmundig, weich und harmonisch – für den perfekten Kaffeemoment bei uns.':
     'Our coffee beans are roasted right here in Osnabrück and carefully matched to the taste we love at NANNI. Full-bodied, smooth and balanced – for the perfect coffee moment with us.',
   'Milchkaffee': 'Café au lait',
-  'Ein Stück Kuchen mit Café Crema, Cappuccino oder Latte Macchiato. Anderes Getränk: +1,50 €. Immer montags von 12 bis 18 Uhr.':
-    'A slice of cake with a café crema, cappuccino or latte macchiato. Any other drink: +€1.50. Every Monday from 12 noon to 6 pm.',
+  'Ein Stück Kuchen mit Café Crema, Cappuccino oder Latte Macchiato. Anderes Getränk (außer Baileys Snow Latte): +1,50 €. Immer montags von 12 bis 18 Uhr.':
+    'A slice of cake with a café crema, cappuccino or latte macchiato. Any other drink (except Baileys Snow Latte): +€1.50. Every Monday from 12 noon to 6 pm.',
   'Alle Kaffees gibt es auch koffeinfrei.': 'All coffees are also available decaffeinated.',
   'Milchalternativen ohne Aufpreis: Kokos-, Hafer- und Sojamilch.': 'Milk alternatives at no extra charge: coconut, oat and soy milk.',
 
