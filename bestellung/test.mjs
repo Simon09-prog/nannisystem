@@ -533,6 +533,12 @@ test('Auswahl je Gericht: Milchsorte frei wählbar, Egg Drop mit genau einem Top
   assert.equal(egg.summe_cent, 1090 + 200);
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
   assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Nur Avocado', 'Soße: Sriracha-Mayo'])).summe_cent, 1090);
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  assert.equal((await bestellen('Nanni Egg Drop', ['Topping: Halloumi', 'Soße: Trüffelcreme'])).summe_cent, 1290);
+  // Truffle Mushroom: klassisches oder veganes Rührei, ohne Aufpreis
+  assert.equal((await bestellen('Truffle Mushroom Scramble', [])).fehler, 'ungueltig');
+  assert.equal((await bestellen('Truffle Mushroom Scramble', ['Ei: Veganes Rührei'])).summe_cent, 1550);
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
   // Die Auswahl gilt nur für dieses Gericht, nicht für andere Shokupans
   assert.equal((await bestellen('Burrata Italia', ['Topping: Sucuk'])).fehler, 'artikel');
   // Kleine Pommes: genau ein Dip, inklusive
@@ -613,7 +619,7 @@ test('Stullen: Avocado Garden mit genau einer Ei-Wahl, Trüffelstulle 15,50 €'
   assert.equal((await bestellen('Avocado Garden', ['Ei: Rührei', 'Ei: Veganes Rührei'])).fehler, 'ungueltig');
   const avo = await bestellen('Avocado Garden', ['Ei: Veganes Rührei']);
   assert.equal(avo.ok, true); assert.equal(avo.summe_cent, 1390);
-  assert.equal((await bestellen('Truffle Mushroom Scramble', [])).summe_cent, 1550);
+  assert.equal((await bestellen('Truffle Mushroom Scramble', ['Ei: Rührei'])).summe_cent, 1550);
   await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
   assert.equal((await bestellen('Vegan Scramble Garden', [])).summe_cent, 1390);
   // Süße Pancakes: vegan & glutenfrei für 1,00 € mehr, nur dort

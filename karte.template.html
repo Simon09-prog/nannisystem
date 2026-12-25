@@ -141,6 +141,14 @@ h1, h2, h4, p { margin: 0; }
 .chips a.chip-winter { background: #43111a; border-color: #43111a; color: #f7ece0; }
 .chips a.chip-winter.on { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px #43111a; }
 .k-main { --chip: var(--paper); }
+.k-stempel { margin-top: 52px; padding: 28px 22px 24px; background: var(--blush-soft); border: 1px solid var(--blush); border-radius: 22px; text-align: center; scroll-margin-top: 76px; }
+.k-stempel h2 { font: 450 1.7rem/1.15 var(--serif); }
+.k-stempel > p { margin-top: 8px; font-size: .95rem; }
+.k-stempel-karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 18px 0 14px; }
+.k-stempel-karten div { background: var(--paper); border-radius: 16px; padding: 16px 14px; }
+.k-stempel-karten h3 { margin: 0; font: 450 1.2rem/1.2 var(--serif); color: var(--sage-deep); }
+.k-stempel-karten p { margin-top: 6px; font-size: .93rem; }
+.k-stempel small { font-size: .85rem; color: var(--muted); }
 
 /* Fuss */
 .k-foot { width: var(--col); margin: 64px auto 0; padding: 30px 24px 26px; background: var(--espresso); color: #e9ddcf; border-radius: 28px 28px 0 0; font-size: .92rem; }
@@ -220,10 +228,19 @@ h1, h2, h4, p { margin: 0; }
   <img src="bilder/espresso.webp" alt="Espresso" width="128" height="160" loading="lazy">
 </div>
 
-<div class="chips-wrap"><nav class="chips" id="chips" aria-label="Kategorien">{{CHIPS}}</nav></div>
+<div class="chips-wrap"><nav class="chips" id="chips" aria-label="Kategorien">{{CHIPS}}<a href="#stempel">Stempelkarten</a></nav></div>
 
 <main class="k-main">
 {{SECTIONS}}
+<section class="k-stempel" id="stempel">
+  <h2>Digitale Stempelkarten</h2>
+  <p>Direkt im Wallet auf dem Handy. Lasst sie euch einfach an der Kasse einrichten – eine Karte oder beide parallel.</p>
+  <div class="k-stempel-karten">
+    <div><h3>Kaffeelover-Karte</h3><p><b>10 Stempel</b> = ein Getränk deiner Wahl aufs Haus</p></div>
+    <div><h3>Nanni-Bonuskarte</h3><p><b>10 Stempel</b> = 10 € Rabatt ab 25 € Bestellwert</p></div>
+  </div>
+  <small>Pro Bestellung kann eine der beiden Prämien eingelöst werden.</small>
+</section>
 </main>
 
 <footer class="k-foot">
@@ -306,7 +323,7 @@ h1, h2, h4, p { margin: 0; }
 </script>
 <!-- Bestellen am Tisch: wird nur aktiv, wenn die Karte mit einem Tisch-Code (?t=...) geöffnet wird -->
 <!-- Sprache: englische Texte und Umschalter. Muss vor gast.js stehen. -->
-<script src="bestellung/karte.en.js?v=27" defer></script>
+<script src="bestellung/karte.en.js?v=28" defer></script>
 <script src="bestellung/sprache.js?v=18" defer></script>
 <script src="bestellung/config.js?v=18" defer></script>
 <script src="bestellung/karte-live.js?v=21" defer></script>

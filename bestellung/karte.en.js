@@ -146,8 +146,8 @@ window.NANNI_EN = {
   // Loaded Sourdough Stullen
   'Stullen': 'Sourdough toasts',
   'Groß, üppig belegt, auf geröstetem Sauerteig': 'Big, generously topped, on toasted sourdough',
-  'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, veganes Reibetopping, Wildkräuter und Pickled Onions.':
-    'Toasted sourdough, cream cheese, truffle scrambled eggs, homemade creamy mushroom sauce, real shaved truffle, vegan grated topping, wild herbs and pickled onions.',
+  'Geröstetes Sauerteigbrot, Frischkäse, Trüffel-Rührei, hausgemachte Champignon-Rahmsoße, echter gehobelter Trüffel, veganes Reibetopping, Wildkräuter und Pickled Onions. Auch vegan erhältlich, mit hausgemachtem veganem Rührei.':
+    'Toasted sourdough, cream cheese, truffle scrambled eggs, homemade creamy mushroom sauce, real shaved truffle, vegan grated topping, wild herbs and pickled onions. Also available vegan, with homemade vegan scramble.',
   'Geröstetes Sauerteigbrot, hausgemachter Avocado Mash, zwei pochierte Eier, Wildkräuter, Tomatenvariation und Pickled Onions. Alternativ auch mit Rührei oder hausgemachtem veganem Rührei erhältlich.':
     'Toasted sourdough, homemade avocado mash, two poached eggs, wild herbs, a variety of tomatoes and pickled onions. Also available with scrambled eggs or our homemade vegan scramble.',
   'Geröstetes Sauerteigbrot, hausgemachtes veganes Rührei, hausgemachter Avocado Mash, Wildkräuter, Tomatenvariation und Pickled Onions.':
@@ -417,13 +417,21 @@ window.NANNI_EN = {
   'Frisch zubereitetes Omelett mit Brot – verfeinere es mit den Extras unten.': 'Freshly made omelette with bread – customise it with the extras below.',
   'Cremiges Rührei und geröstetes Sauerteigbrot – verfeinere es mit den Extras unten.': 'Creamy scrambled eggs and toasted sourdough bread – customise it with the extras below.',
   'Extras für Omelett & Rührei': 'Extras for omelette & scrambled eggs',
-  'Goldbraun getoastet mit Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Sauce: Trüffelcreme oder Sriracha-Mayo. Mit Topping deiner Wahl (+2,00 €): Bacon, Sucuk, Lachs oder Tofu.':
-    'Toasted golden brown with melted cheddar, fluffy, creamy scrambled eggs and avocado, finished with homemade sweet cream mustard. Sauce: truffle cream or sriracha mayo. With a topping of your choice (+€2.00): bacon, sucuk, salmon or tofu.',
+  'Goldbraun getoastet mit Cheddar-Melt, fluffigem, cremigem Rührei und Avocado, dazu hausgemachter Sweet-Cream-Senf als Finish. Sauce: Trüffelcreme oder Sriracha-Mayo. Mit Topping deiner Wahl (+2,00 €): Bacon, Sucuk, Lachs, Tofu oder Halloumi.':
+    'Toasted golden brown with melted cheddar, fluffy, creamy scrambled eggs and avocado, finished with homemade sweet cream mustard. Sauce: truffle cream or sriracha mayo. With a topping of your choice (+€2.00): bacon, sucuk, salmon, tofu or halloumi.',
   'Topping': 'Topping', 'Nur Avocado': 'Avocado only',
   'Goldbraun gebackene Pancakes mit Beeren, cremiger Skyr-Vanillecreme und Bio-Ahornsirup. Vegan mit Soja-Vanillecreme.': 'Golden pancakes with berries, creamy skyr vanilla cream and organic maple syrup. Vegan with soy vanilla cream.',
   'Goldbraun gebackene Pancakes mit Beeren, Bueno Crumble und Bueno-Sauce. Die Toppings sind nicht vegan.': 'Golden pancakes with berries, Bueno crumble and Bueno sauce. The toppings are not vegan.',
   'Goldbraun gebackene Pancakes mit Banane, Granola, Mandelmus und Ahornsirup. Auch vegan & glutenfrei (+1,00 €).': 'Golden pancakes with banana, granola, almond butter and maple syrup. Also available vegan & gluten-free (+€1.00).',
   'Veganer & glutenfreier Teig': 'Vegan & gluten-free batter',
   'Alle Fluffy Pancakes gibt es mit veganem & glutenfreiem Teig (+1,00 €). Beim Bestellen am Handy einfach ankreuzen. Bei den Bueno Berry Pancakes sind die Toppings nicht vegan.':
-    'All fluffy pancakes are available with vegan & gluten-free batter (+€1.00). Just tick the box when ordering on your phone. The toppings on the Bueno Berry Pancakes are not vegan.'
+    'All fluffy pancakes are available with vegan & gluten-free batter (+€1.00). Just tick the box when ordering on your phone. The toppings on the Bueno Berry Pancakes are not vegan.',
+  // Digitale Stempelkarten
+  'Stempelkarten': 'Stamp cards', 'Digitale Stempelkarten': 'Digital stamp cards',
+  'Direkt im Wallet auf dem Handy. Lasst sie euch einfach an der Kasse einrichten – eine Karte oder beide parallel.':
+    'Right in the wallet on your phone. Just have them set up at the till – one card or both at the same time.',
+  'Kaffeelover-Karte': 'Coffee lover card', 'Nanni-Bonuskarte': 'Nanni bonus card',
+  '10 Stempel': '10 stamps', '= ein Getränk deiner Wahl aufs Haus': '= a drink of your choice on the house',
+  '= 10 € Rabatt ab 25 € Bestellwert': '= €10 off orders of €25 or more',
+  'Pro Bestellung kann eine der beiden Prämien eingelöst werden.': 'One of the two rewards can be redeemed per order.'
 };
