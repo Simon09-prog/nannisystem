@@ -16,7 +16,7 @@
         {"name": "Flat White", "price": "5,30", "milch": true},
         {"name": "Milchkaffee", "price": "4,50", "milch": true},
         {"name": "Latte Macchiato", "price": "4,50", "milch": true},
-        {"name": "Kaffee & Kuchen Deal", "price": "6,00", "desc": "Immer montags von 12 bis 18 Uhr.", "badge": "Montag"}
+        {"name": "Kaffee & Kuchen Deal", "price": "6,00", "desc": "Ein Stück Kuchen mit Café Crema, Cappuccino oder Latte Macchiato. Anderes Getränk: +1,50 €. Immer montags von 12 bis 18 Uhr.", "badge": "Montag"}
       ],
       "extras": [{"title": "Extras", "items": [["Extra Espresso Shot", "1,50"], ["Sahne", "0,80"], ["Sirup: Vanille", "1,00"], ["Sirup: Macadamia", "1,00"], ["Sirup: Karamell", "1,00"]]}],
       "notes": ["Unsere Milch kommt frisch vom Hof: Große Kintrup aus Münster, volle Milch mit mindestens 3,8 % Fett, traditionell pasteurisiert und ohne Gentechnik.", "Alle Kaffees gibt es auch koffeinfrei.", "Milchalternativen ohne Aufpreis: Hafer- und Kokosmilch. Beim Bestellen am Handy wählt ihr die Milch direkt aus."]
