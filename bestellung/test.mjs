@@ -41,7 +41,7 @@ test('Theke: Tische anlegen, doppelte werden abgelehnt', async () => {
 test('Gast: Link-Arten', async () => {
   assert.deepEqual(await rpc('tisch_info', { p_code: 'gibtsnicht' }), { ok: false });
   const fest = await rpc('tisch_info', { p_code: tischCode });
-  assert.deepEqual(fest, { ok: true, wahl: false, aktiv: true, offen: true, lunch: true, kuchen: true, schluss: false, ausverkauft: [], bewertung_url: '', tisch: '1', bereich: 'Drinnen' });
+  assert.deepEqual(fest, { ok: true, wahl: false, aktiv: true, offen: true, lunch: true, kuchen: true, waffeln: true, schluss: false, ausverkauft: [], bewertung_url: '', tisch: '1', bereich: 'Drinnen' });
   const laden = await rpc('tisch_info', { p_code: ladenCode });
   assert.equal(laden.wahl, true);
   assert.equal(laden.tische.length, 2);
@@ -589,6 +589,38 @@ test('Kaffee & Kuchen Deal: nur montags 12–18 Uhr bestellbar, sonst nur sichtb
     // Andere Artikel gehen weiterhin
     assert.equal((await rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name: 'Espresso', menge: 1, extras: [] }] })).ok, true);
   } finally {
+    await s.db.query(vorher);
+  }
+});
+
+test('Waffeln: erst ab 12 Uhr bestellbar, alles andere geht vorher schon', async () => {
+  await s.db.exec("delete from zugriffe where was = 'bestellen'");
+  const tischCode = (await rpc('theke_tische', { p_key: K })).tische.at(-1).code;
+  await s.db.query("update bestellungen set status = 'serviert' where status = 'neu'");
+  const bestellen = name => rpc('bestellung_aufgeben', { p_code: tischCode, p_positionen: [{ name, menge: 1, extras: [] }] });
+  assert.equal((await bestellen('Classic Vegan')).ok, true);
+  const vorher = (await s.db.query("select pg_get_functiondef('_waffelzeit'::regproc) as d")).rows[0].d;
+  // Die echte Regel mit fester Uhrzeit statt now(): Winter- und Sommerzeit
+  const um = async zeit => {
+    await s.db.exec('update einstellungen set immer_offen = false');
+    await s.db.query(vorher.replace('now()', `timestamptz '${zeit}'`));
+    const r = (await s.db.query('select _waffelzeit() as w')).rows[0].w;
+    await s.db.exec('update einstellungen set immer_offen = true');
+    return r;
+  };
+  try {
+    assert.equal(await um('2026-12-28 11:59:59+01'), false);
+    assert.equal(await um('2026-12-28 12:00:00+01'), true);
+    assert.equal(await um('2026-07-01 11:59:59+02'), false);
+    assert.equal(await um('2026-07-01 12:00:00+02'), true);
+    await s.db.query("create or replace function _waffelzeit() returns boolean language sql stable as $$ select false $$");
+    assert.equal((await rpc('tisch_info', { p_code: tischCode })).waffeln, false);
+    const nein = await bestellen('Classic Vegan');
+    assert.equal(nein.fehler, 'waffelzeit');
+    assert.equal(nein.artikel, 'Classic Vegan');
+    assert.equal((await bestellen('Espresso')).ok, true);
+  } finally {
+    await s.db.exec('update einstellungen set immer_offen = true');
     await s.db.query(vorher);
   }
 });

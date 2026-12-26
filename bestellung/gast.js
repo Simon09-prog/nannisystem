@@ -121,6 +121,14 @@
       const schluss = new Date(); schluss.setHours(17, 30, 0, 0);
       if (schluss > Date.now()) setTimeout(() => location.reload(), schluss - Date.now() + 5000);
     }
+    // Waffeln gibt es erst ab 12 Uhr; die Datenbank sagt, ob es schon so weit ist. Um 12 Uhr lädt die Karte neu,
+    // aber nicht, solange der Gast gerade ein Blatt offen hat (sonst wäre seine Auswahl weg).
+    const waffelnZu = info.waffeln === false;
+    if (bestellbar && waffelnZu) {
+      const mittag = new Date(); mittag.setHours(12, 0, 0, 0);
+      const neuLaden = () => document.querySelector('dialog[open]') ? setTimeout(neuLaden, 5000) : location.reload();
+      if (mittag > Date.now()) setTimeout(neuLaden, mittag - Date.now() + 5000);
+    }
 
     // Öffnet sich die Handy-Tastatur, rückt das Blatt um ihre Höhe nach oben (sonst läge es dahinter)
     if (window.visualViewport) {
@@ -146,6 +154,10 @@
     const ausverkauft = new Set(info.ausverkauft || []);
     const tischName = t => 'Tisch ' + t.name + (t.bereich ? ' · ' + t.bereich : '');
     korb = korb.filter(z => !ausverkauft.has(z.name) && z.name !== KUCHEN_DEAL);   // was inzwischen ausverkauft ist, fliegt aus dem Korb
+    if (waffelnZu) {
+      const waffeln = new Set([...document.querySelectorAll('#waffeln .mi[data-n]')].map(li => li.dataset.n));
+      korb = korb.filter(z => !waffeln.has(z.name));
+    }
     const zeilenPreis = z => (z.cent + z.extras.reduce((s, x) => s + x.cent, 0)) * z.menge;
     const korbSumme = () => korb.reduce((s, z) => s + zeilenPreis(z), 0);
     const korbAnzahl = () => korb.reduce((s, z) => s + z.menge, 0);
@@ -182,6 +194,11 @@
           bereich.querySelector('.kcat-head')?.after(h('p', { class: 'nb-hinweis', style: 'margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#fff3c4;color:#5b4700;font-size:.92rem' },
             'Gerade ist keine Lunch-Deal-Zeit (Mo–Mi und Fr 11:30–14:30). Ihr könnt die Gerichte trotzdem bestellen, dann aber ohne Getränk.'));
         }
+        const nochZu = bereich.id === 'waffeln' && waffelnZu;
+        if (nochZu) {
+          bereich.querySelector('.kcat-head')?.after(h('p', { class: 'nb-hinweis', style: 'margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#fff3c4;color:#5b4700;font-size:.92rem' },
+            'Unsere Waffeln könnt ihr ab 12 Uhr bestellen.'));
+        }
         const extras = [...bereich.querySelectorAll('.extras li[data-n]')].map(li => ({ name: li.dataset.n, cent: +li.dataset.p }))
           .filter(x => !(ohneGetraenk && x.name.startsWith('Getränk: ')));
         for (const li of bereich.querySelectorAll('.mi[data-n]')) {
@@ -197,6 +214,10 @@
           if (ausverkauft.has(artikel.name)) {
             li.classList.add('nb-aus');
             li.querySelector('.mi-top').append(h('span', { class: 'nb-ausverkauft' }, 'ausverkauft'));
+            continue;
+          }
+          if (nochZu) {
+            li.querySelector('.mi-top').append(h('span', { class: 'nb-ausverkauft' }, 'ab 12 Uhr'));
             continue;
           }
           const knopf = h('button', { class: 'nb-plus', type: 'button', 'aria-label': artikel.name + ' hinzufügen', onclick: () => artikelBlatt(artikel) });
@@ -379,6 +400,9 @@
         }
         if (!antwort.ok && antwort.fehler === 'kuchenzeit') {
           return scheitern('Den Kaffee & Kuchen Deal gibt es nur montags von 12 bis 18 Uhr. Nehmt ihn bitte aus der Bestellung.');
+        }
+        if (!antwort.ok && antwort.fehler === 'waffelzeit') {
+          return scheitern('Waffeln gibt es erst ab 12 Uhr. Nehmt sie bitte aus der Bestellung.');
         }
         if (!antwort.ok && antwort.fehler === 'ausverkauft') {
           return scheitern('„' + antwort.artikel + '“ ist leider gerade ausverkauft. Nehmt es bitte aus der Bestellung.');

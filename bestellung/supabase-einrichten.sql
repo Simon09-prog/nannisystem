@@ -173,6 +173,13 @@ language sql stable security definer set search_path = public as $$
     and (now() at time zone 'Europe/Berlin')::time between time '12:00' and time '18:00')
 $$;
 
+-- Waffeln: jeden Tag erst ab 12 Uhr bestellbar (bei immer_offen zum Testen jederzeit)
+create or replace function _waffelzeit() returns boolean
+language sql stable security definer set search_path = public as $$
+  select (select immer_offen from einstellungen)
+    or (now() at time zone 'Europe/Berlin')::time >= time '12:00'
+$$;
+
 -- Bestellschluss: ab 17:30 Uhr hat die Küche zu, dann wird gar nichts mehr bestellt (auch keine Getränke).
 -- Kellner rufen und Zahlen gehen weiter, solange das Café geöffnet hat. Bei immer_offen zum Testen nie.
 create or replace function _bestellschluss() returns boolean
@@ -300,13 +307,13 @@ declare e einstellungen; t tische;
 begin
   select * into e from einstellungen;
   if p_code = e.laden_code then
-    return jsonb_build_object('ok', true, 'wahl', true, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'schluss', _bestellschluss(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tische', coalesce(
+    return jsonb_build_object('ok', true, 'wahl', true, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'waffeln', _waffelzeit(), 'schluss', _bestellschluss(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tische', coalesce(
       (select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'bereich', bereich) order by bereich, length(name), name) from tische),
       '[]'::jsonb));
   end if;
   select * into t from tische where code = p_code;
   if not found then return jsonb_build_object('ok', false); end if;
-  return jsonb_build_object('ok', true, 'wahl', false, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'schluss', _bestellschluss(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tisch', t.name, 'bereich', t.bereich);
+  return jsonb_build_object('ok', true, 'wahl', false, 'aktiv', e.aktiv, 'offen', _offen(), 'lunch', _lunchzeit(), 'kuchen', _kuchenzeit(), 'waffeln', _waffelzeit(), 'schluss', _bestellschluss(), 'ausverkauft', _ausverkauft(), 'bewertung_url', e.bewertung_url, 'tisch', t.name, 'bereich', t.bereich);
 end $$;
 
 -- Bestellung abschicken. Preise, die der Browser mitschickt, werden ignoriert:
@@ -357,6 +364,7 @@ begin
     if a.versteckt then return jsonb_build_object('ok', false, 'fehler', 'artikel'); end if;
     if a.ausverkauft_am = _heute() then return jsonb_build_object('ok', false, 'fehler', 'ausverkauft', 'artikel', a.name); end if;
     if a.name = 'Kaffee & Kuchen Deal' and not _kuchenzeit() then return jsonb_build_object('ok', false, 'fehler', 'kuchenzeit', 'artikel', a.name); end if;
+    if a.kategorie = 'waffeln' and not _waffelzeit() then return jsonb_build_object('ok', false, 'fehler', 'waffelzeit', 'artikel', a.name); end if;
 
     -- Extras: nur solche, die es in der Kategorie dieses Artikels wirklich gibt, oder nur für diesen Artikel ("@Artikelname")
     select count(distinct j->>'name') into v_gewollt
