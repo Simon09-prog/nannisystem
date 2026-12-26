@@ -284,15 +284,23 @@ test('Einstellungen: Zeiten, Ruhetage, Bewertungslink, Tagesübersicht', async (
 test('Öffnungszeiten: außerhalb wird nicht bestellt', async () => {
   const b = () => rpc('bestellung_aufgeben', { p_code: t2Code, p_positionen: [{ name: 'Espresso', menge: 1 }] });
   const t2Code = (await rpc('theke_tische', { p_key: K })).tische[1].code;
-  // heute geschlossen
-  await s.db.exec("update einstellungen set immer_offen = false; update oeffnungszeiten set von = '00:00', bis = '00:00'");
-  assert.equal((await rpc('tisch_info', { p_code: t2Code })).offen, false);
-  assert.equal((await b()).fehler, 'geschlossen');
-  // heute den ganzen Tag geöffnet
-  await s.db.exec("update oeffnungszeiten set von = '00:00', bis = '23:59:59'");
-  assert.equal((await rpc('tisch_info', { p_code: t2Code })).offen, true);
-  assert.equal((await b()).ok, true);
-  await s.db.exec('update einstellungen set immer_offen = true');
+  // Der Bestellschluss (17:30 Uhr) hat einen eigenen Test. Hier ist er aus, sonst schlägt dieser Test abends fehl.
+  const vorher = (await s.db.query("select pg_get_functiondef('_bestellschluss'::regproc) as d")).rows[0].d;
+  await s.db.query("create or replace function _bestellschluss() returns boolean language sql stable as $$ select false $$");
+  try {
+    // heute geschlossen
+    await s.db.exec("update einstellungen set immer_offen = false; update oeffnungszeiten set von = '00:00', bis = '00:00'");
+    assert.equal((await rpc('tisch_info', { p_code: t2Code })).offen, false);
+    assert.equal((await b()).fehler, 'geschlossen');
+    // heute den ganzen Tag geöffnet
+    await s.db.exec("update oeffnungszeiten set von = '00:00', bis = '23:59:59'");
+    assert.equal((await rpc('tisch_info', { p_code: t2Code })).offen, true);
+    assert.equal((await b()).ok, true);
+  } finally {
+    // immer zurückstellen, sonst reißt ein Fehler hier alle folgenden Tests mit
+    await s.db.exec('update einstellungen set immer_offen = true');
+    await s.db.query(vorher);
+  }
 });
 
 test('Bremse bei übermäßiger Nutzung', async () => {
